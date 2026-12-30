@@ -3,11 +3,14 @@ DA <- function(uv,da,D2=FALSE,ternary=FALSE,f=rep(1,3),tot=1,
                ylab=ifelse(D2,'X','Y'),
                zlab=ifelse(D2,'Y','Z'),
                pch=21,bg=NULL,xlim=NULL,ylim=NULL,...){
-    UV <- stats::na.omit(data.frame(u=uv[,1],v=uv[,2]))
-    out <- DApredict(da$fit,UV)
+    # incomplete samples are kept as NA, so that the output and any
+    # vectors of plot parameters stay aligned with the input
+    UV <- data.frame(u=uv[,1],v=uv[,2])
+    out <- DApredict_NA(da$fit,UV)
     if (is.null(bg)) bg <- out$class
     if (ternary){
-        p <- graphics::par(oma=rep(0,4),mar=rep(1,4),xpd=NA)
+        oldpar <- graphics::par(oma=rep(0,4),mar=rep(1,4),xpd=NA)
+        on.exit(graphics::par(oldpar))
         if (D2) xyzlab <- c(paste0('1-',xlab,'-',ylab),xlab,ylab)
         else xyzlab <- c(xlab,ylab,zlab)
         ternaryplot(f=f,xyzlab=xyzlab)
@@ -18,18 +21,19 @@ DA <- function(uv,da,D2=FALSE,ternary=FALSE,f=rep(1,3),tot=1,
         }
         fdat <- sweep(UV,2,fcorr,'+')
         ternarypoints(fdat,bg=bg,pch=pch,...)
-        graphics::par(p)
     } else {
         if (D2){
             xlab <- xlab
             ylab <- ylab
-            xy <- alr(UV,inverse=TRUE,tot=tot)[,-1]
+            xy <- alr(UV,inverse=TRUE,tot=tot)[,-1,drop=FALSE]
         } else {
             den <- xlab
             xlab <- paste0('ln[',ylab,'/',den,']')
             ylab <- paste0('ln[',zlab,'/',den,']')
             xy <- UV
         }
+        xy[!stats::complete.cases(UV),] <- NA
+        if (all(is.na(xy))) stop('There are no complete samples to plot.')
         graphics::plot(xy,type='n',xlab=xlab,ylab=ylab,xlim=xlim,ylim=ylim)
         for (cont in da$contours){
             if (D2) graphics::lines(alr(cont,inverse=TRUE,tot=tot)[,-1])
@@ -42,9 +46,9 @@ DA <- function(uv,da,D2=FALSE,ternary=FALSE,f=rep(1,3),tot=1,
 }
 DA_highdim <- function(uv,da,pch=21,bg=NULL,xlab='LD1',ylab='LD2',
                        xlim=NULL,ylim=NULL,...){
-    UV <- stats::na.omit(uv)
-    out <- DApredict(da$fit,UV)
+    out <- DApredict_NA(da$fit,uv)
     if (is.null(bg)) bg <- out$class
+    if (all(is.na(out$x))) stop('There are no complete samples to plot.')
     graphics::plot(out$x,type='n',xlab=xlab,ylab=ylab,xlim=xlim,ylim=ylim)
     for (cont in da$contours){
         graphics::lines(cont)
@@ -147,6 +151,28 @@ construct_DA_highdim <- function(args,quadratic=FALSE,plot=FALSE){
     invisible(out)
 }
 
+# applies DApredict to the complete rows of dat, and returns NA for the others
+DApredict_NA <- function(fit,dat){
+    good <- stats::complete.cases(dat)
+    n <- length(good)
+    if (!any(good)){
+        nl <- length(fit$lev)
+        return(list(class=factor(rep(NA,n),levels=fit$lev),
+                    posterior=matrix(NA_real_,n,nl,dimnames=list(NULL,fit$lev))))
+    }
+    out <- DApredict(fit,dat[good,,drop=FALSE])
+    i <- rep(NA_integer_,n)
+    i[good] <- seq_len(sum(good))
+    for (nm in names(out)){
+        if (is.matrix(out[[nm]])){
+            out[[nm]] <- out[[nm]][i,,drop=FALSE]
+            rownames(out[[nm]]) <- rownames(dat)
+        } else {
+            out[[nm]] <- out[[nm]][i]
+        }
+    }
+    invisible(out)
+}
 LDApredict <- utils::getFromNamespace("predict.lda", "MASS")
 QDApredict <- utils::getFromNamespace("predict.qda", "MASS")
 DApredict <- function(fit,dat){

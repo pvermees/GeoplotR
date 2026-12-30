@@ -47,7 +47,8 @@ function.}
 }
 \value{
 if \code{type='LDA'} or \code{type='QDA'}, a list with
-    components \code{class}, \code{posterior} and \code{x};
+    components \code{class}, \code{posterior} and \code{x}
+    (\code{NA} for incomplete samples);
     otherwise a table with tectonic affinities.
 }
 \description{

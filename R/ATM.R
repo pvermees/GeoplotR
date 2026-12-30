@@ -84,6 +84,7 @@ ATM <- function(A,T,M,ternary=TRUE,plot=TRUE,kde=TRUE,decision=TRUE,
     } else {
         uv <- alr(cbind(T,A,M))
         out <- BF(A=A,T=T,M=M)
+        if (sum(!is.na(out))<2) kde <- FALSE # not enough data
         if (is.null(bg)) bg <- ((out>0)+1)
     }
     if (plot){
@@ -92,10 +93,11 @@ ATM <- function(A,T,M,ternary=TRUE,plot=TRUE,kde=TRUE,decision=TRUE,
             maxu <- 10
         } else {
             uvp <- BF_Ti(A,T,M,project=TRUE)
-            minu <- min(uvp[,1])
-            maxu <- max(uvp[,1])+padding*(max(uvp[,1])-.BF_Ti$xyi[1])
-            minv <- min(uv[,2])
-            maxv <- max(uv[,2])
+            minu <- min(uvp[,1],na.rm=TRUE)
+            maxu <- max(uvp[,1],na.rm=TRUE)
+            maxu <- maxu+padding*(maxu-.BF_Ti$xyi[1])
+            minv <- min(uv[,2],na.rm=TRUE)
+            maxv <- max(uv[,2],na.rm=TRUE)
         }
         if (decision){
             nuv <- 100
@@ -118,7 +120,7 @@ ATM <- function(A,T,M,ternary=TRUE,plot=TRUE,kde=TRUE,decision=TRUE,
             }
         } else {
             if (kde){
-                dens <- stats::density(out,bw=bw)
+                dens <- stats::density(out,bw=bw,na.rm=TRUE)
                 alpha <- atan(-.BF_Ti$b[2])
                 # 1. density
                 D <- .BF_Ti$d*dens$x

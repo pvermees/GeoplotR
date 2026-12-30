@@ -184,7 +184,7 @@ xyplot <- function(json,X=NULL,Y=NULL,xlim=range(X,na.rm=TRUE),
             xy <- matrix(unlist(json$lines[[lname]]),ncol=2,byrow=TRUE)
             if (smooth) shape <- 1
             else shape <- 0
-            graphics::xspline(x=xy[,1],y=xy[,2],shape=shape,col=dcol,
+            graphics::xspline(x=xy[,1],y=xy[,2],shape=shape,border=dcol,
                               lwd=dlwd,lty=lty(json$line_type[[lname]]))
         }
     }

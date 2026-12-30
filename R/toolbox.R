@@ -56,9 +56,10 @@ alr <- function(dat,inverse=FALSE,tot=1,zero2na=TRUE){
         }
         out <- sweep(num,1,den,'/')
     } else {
+        dat <- as.matrix(dat)
         if (zero2na) dat[dat<=0] <- NA
         if (ncol(dat)>2){
-            out <- sweep(log(dat[,-1]),1,log(dat[,1]),'-')  
+            out <- log(dat[,-1,drop=FALSE])-log(dat[,1])
         } else {
             out <- log(dat[,-1])-log(dat[,1])
         }
@@ -164,7 +165,8 @@ angle <- function(a){
 }
 
 getlimits <- function(x,m,M){
-    if (is.null(x)){
+    x <- x[is.finite(x)]
+    if (length(x)==0){
         out <- c(m,M)
     } else if (m<M){
         out <- range(x,na.rm=TRUE)

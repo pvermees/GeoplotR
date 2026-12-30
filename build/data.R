@@ -2,6 +2,7 @@
 source('R/AFM.R')
 source('R/DA.R')
 source('R/toolbox.R')
+source('R/json.R')
 
 tosave <- NULL
 

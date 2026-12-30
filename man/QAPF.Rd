@@ -50,7 +50,8 @@ FAP(
 
 \item{P}{plagioclase feldspar (\%)}
 
-\item{F}{feldspathoid (\%)}
+\item{F}{feldspathoid (\%). If omitted from \code{QAPF}, assumed to
+be zero.}
 
 \item{volcanic}{logical. If \code{TRUE}, uses the volcanic
 classification of Le Maitre et al. (2004).}
@@ -70,7 +71,7 @@ function, may include the logical argument \code{show.labels}
 which labels the fields in the diagram.}
 }
 \value{
-a vector with rock names
+a vector with rock names, or \code{NA} for incomplete samples.
 }
 \description{
 Streckeisen (1967)'s Quartz - Alkali feldspar -

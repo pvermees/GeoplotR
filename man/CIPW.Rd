@@ -9,7 +9,8 @@ CIPW(
   normsum = FALSE,
   cancrinite = FALSE,
   spinel = FALSE,
-  complete.results = FALSE
+  complete.results = FALSE,
+  ferric = 0
 )
 }
 \arguments{
@@ -22,9 +23,17 @@ CIPW(
 \item{spinel}{logical. Shall be spinel calculated for rocks with SiO\code{_2 < 45}\%?}
 
 \item{complete.results}{logical. Remove rows with incomplete results?}
+
+\item{ferric}{the fraction (between 0 and 1) of the total iron that is
+ferric. Only used for samples that specify their iron content as
+\code{FeOT} (or \code{FeOt}), without \code{FeO} or
+\code{Fe2O3}. The default value (0) treats all iron as FeO,
+so that no magnetite or hematite is formed.}
 }
 \value{
 a data frame with the inferred normative mineralogical composition.
+    A negative leucite (\code{Lc}) content means that the rock is too
+    undersaturated in silica for the norm to be calculated.
 }
 \description{
 Cross-Iddings-Pirsson-Washington norm

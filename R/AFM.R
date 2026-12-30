@@ -103,6 +103,7 @@ AFM <- function(A,F,M,genetic=TRUE,ternary=TRUE,twostage=TRUE,
     } else if (genetic){
         uv <- alr(cbind(F,A,M))
         out <- BF(A=A,F=F,M=M,twostage=twostage)
+        if (sum(!is.na(out))<2) kde <- FALSE # not enough data
         if (is.null(bg)) bg <- ((out>0)+1)
     }
     if (genetic){
@@ -112,16 +113,17 @@ AFM <- function(A,F,M,genetic=TRUE,ternary=TRUE,twostage=TRUE,
         } else {
             if (twostage){
                 uvp <- BF_Fe2(A,F,M,project=TRUE)
-                minu <- min(uvp[,1])
-                maxu <- max(uvp[,1])+padding*(max(uvp[,1])-.BF_Fe2$xyi[1])
+                minu <- min(uvp[,1],na.rm=TRUE)
+                maxu <- max(uvp[,1],na.rm=TRUE)
+                maxu <- maxu+padding*(maxu-.BF_Fe2$xyi[1])
             } else {
                 r <- sqrt(rowSums(sweep(uv,2,.BF_Fe1$xy0,'-')^2))
-                R <- max(r)*(1+padding)
-                minu <- min(uv[,1])
+                R <- max(r,na.rm=TRUE)*(1+padding)
+                minu <- min(uv[,1],na.rm=TRUE)
                 maxu <- .BF_Fe1$xy0[1]+R*cos(-.BF_Fe1$p[2]/.BF_Fe1$p[1])
             }
-            minv <- min(uv[,2])
-            maxv <- max(uv[,2])
+            minv <- min(uv[,2],na.rm=TRUE)
+            maxv <- max(uv[,2],na.rm=TRUE)
         }
         if (decision){
             nuv <- 100
@@ -151,7 +153,7 @@ AFM <- function(A,F,M,genetic=TRUE,ternary=TRUE,twostage=TRUE,
             }
         } else {
             if (kde){
-                dens <- stats::density(out,bw=bw)
+                dens <- stats::density(out,bw=bw,na.rm=TRUE)
                 if (twostage){
                     alpha <- atan(-.BF_Fe2$b[2])
                     # 1. density

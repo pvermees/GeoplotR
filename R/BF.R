@@ -146,6 +146,7 @@ BF_helper <- function(uv,pars,twostage=TRUE,project=FALSE){
         }
         for (i in 1:ns){
             xy <- uv[i,]
+            if (anyNA(xy)) next # leaves NA in the output
             xypb <- nearestpoint(xy,c(xib,yib,b1,b2))
             if (b1<0){
                 if (xypb[1]<xib) {

@@ -55,17 +55,17 @@
 	"TB": [35,22.75,42.25]
     },
     "labels": {
-	"F": "foidolite",
-	"TF": "phonolitic foidite",
-	"PF": "tephritic foidite",
-	"BT": "basanite (>90% olivine)/tephrite (<90% olivine)",
+	"F": "foidite",
+	"TF": "tephritic foidite",
+	"PF": "phonolitic foidite",
+	"BT": "basanite (>10% olivine)/tephrite (<10% olivine)",
 	"BA": "basalt/andesite",
 	"FL": "foid-bearing latite",
-	"FT": "foid-bearing tracyte",
+	"FT": "foid-bearing trachyte",
 	"FAT": "foid-bearing alkali feldspar trachyte",
 	"P": "phonolite",
 	"TP": "tephritic phonolite",
-	"TB": "phonolitic basanite (>90% olivine)/tephrite (<90% olivine)"
+	"TB": "phonolitic basanite (>10% olivine)/tephrite (<10% olivine)"
     },
     "angle": {
 	"F": 0,
