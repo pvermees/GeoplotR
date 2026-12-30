@@ -8,14 +8,24 @@ plotlabels <- function(diagram,ternary=TRUE,f=rep(1,3),linear=FALSE,
                                      c(0.5,0.5))
             else uv <- rbind(c(0,-4),
                              c(2,0))
+        } else if (identical(diagram,'ATM')){
+            labs <- getlabels(.ATM,short=short)
+            if (ternary) uv <- rbind(c(0,-0.5),
+                                     c(2.5,2.5))
+            else uv <- rbind(c(1,-0.75),
+                             c(2.85,2.85))
         } else if (identical(diagram,'TiV')){
-            if (short) labs <- c('IAB','MORB','OIB','OIB','IAB')
+            if (short) labs <- c('IAB','MORB','OIB')
             else labs <- c('Island Arc','Mid Ocean Ridge','Ocean Island')
             uv <- rbind(c(8.0,5.5),
                         c(9.1,5.5),
-                        c(9.9,5.5),
-                        c(9.6,8.5),
-                        c(12.8,5.9))
+                        c(9.9,5.5))
+            if (quadratic){ # the OIB and IAB fields occur twice
+                labs <- labs[c(1,2,3,3,1)]
+                uv <- rbind(uv,
+                            c(9.6,8.5),
+                            c(12.8,5.9))
+            }
             if (ternary) uv <- uv - 14 # from ppm to fraction
         } else if (identical(diagram,'TiZrY')){
             if (quadratic){
@@ -52,9 +62,9 @@ plotlabels <- function(diagram,ternary=TRUE,f=rep(1,3),linear=FALSE,
             }
         } else if (identical(diagram,'ThTaHf')){
             if (quadratic){
-                if (short) labs <- c('IAB','IAB','MORB','OIB','OIB')
-                else labs <- c('Island Arc','Island Arc',
-                               'Mid Ocean Ridge','Ocean Island','Ocean Island')
+                if (short) labs <- c('IAB','IAB','OIB','MORB','MORB')
+                else labs <- c('Island Arc','Island Arc','Ocean Island',
+                               'Mid Ocean Ridge','Mid Ocean Ridge')
                 uv <- rbind(c(-1,-2.25),
                             c(-3,-1),
                             c(-1,-1),

@@ -17,7 +17,7 @@
 #' @examples
 #' data(TTG,package='GeoplotR')
 #' norm <- CIPW(TTG)
-#' AnAbOr(norm)
+#' AnAbOr(An=norm[,'An'],Ab=norm[,'Ab'],Or=norm[,'Or'])
 #' @export
 AnAbOr <- function(An=NULL,Ab=NULL,Or=NULL,show.labels=TRUE,...){
     invisible(xyzplot(json=.AnAbOr,X=An,Y=Ab,Z=Or,

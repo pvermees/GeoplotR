@@ -50,7 +50,8 @@ function.}
 }
 \value{
 if \code{type='LDA'} or \code{type='QDA'}, a list with
-    components \code{class}, \code{posterior} and \code{x};
+    components \code{class}, \code{posterior} and \code{x}
+    (\code{NA} for incomplete samples);
     otherwise a table with labels for \code{MORB}, \code{IAB} and
     \code{OIB}.
 }
@@ -59,7 +60,7 @@ Ti-V tectonic discrimination diagram
 }
 \examples{
 data(test,package='GeoplotR')
-TiV(Ti=wtpct2ppm(test[,'TiO2']),V=test[,'V'],type='Shervais')
+TiV(Ti=wtpct2ppm(test[,'TiO2'],'TiO2'),V=test[,'V'],type='Shervais')
 }
 \references{
 Shervais, J.W., 1982. Ti-V plots and the petrogenesis

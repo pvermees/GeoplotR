@@ -4,39 +4,39 @@
 \alias{BF}
 \title{Bowen-Fenner index}
 \usage{
-BF(A, F, M, T, twostage = TRUE)
+BF(a, f, m, t, twostage = TRUE)
 }
 \arguments{
-\item{A}{vector with (Na\eqn{_2}O+K\eqn{_2}O) concentrations (in
+\item{a}{vector with (Na\eqn{_2}O+K\eqn{_2}O) concentrations (in
 wt\%)}
 
-\item{F}{vector with (FeO + FeO\eqn{_2}O\eqn{_3}) concentrations
+\item{f}{vector with (FeO + FeO\eqn{_2}O\eqn{_3}) concentrations
 (in wt\%)}
 
-\item{M}{vector with MgO concentrations (in wt\%)}
+\item{m}{vector with MgO concentrations (in wt\%)}
 
-\item{T}{vector with TiO\eqn{_2} concentrations (in wt\%)}
+\item{t}{vector with TiO\eqn{_2} concentrations (in wt\%)}
 
 \item{twostage}{logical. If \code{TRUE}, uses the two-stage magma
 evolution model. If \code{TRUE}, uses a simple one-stage
-model. Only used if \code{T} has been omitted.}
+model. Only used if \code{t} has been omitted.}
 }
 \value{
 the Bowen-Fenner indices of the samples, where positive
     values indicate calc-alkaline and negative numbers tholeiitic
     compositions.
 
-If \code{F} is provided, \code{T} is omitted, and \code{twostage}
+If \code{f} is provided, \code{t} is omitted, and \code{twostage}
 is \code{FALSE}: returns the \eqn{BF_1} index of Vermeesch and
 Pease (2021).
 
-If \code{F} is provided, \code{T} is omitted, and \code{twostage}
+If \code{f} is provided, \code{t} is omitted, and \code{twostage}
 is \code{TRUE}: returns the \eqn{BF_2^F} index.
 
-If \code{F} is omitted and \code{T} is provided, returns the
+If \code{f} is omitted and \code{t} is provided, returns the
 \eqn{BF_2^T} index.
 
-If both \code{F} and \code{T} are provided, returns the \eqn{BF_2}
+If both \code{f} and \code{t} are provided, returns the \eqn{BF_2}
 index, which is the mean of \eqn{BF_2^F} and \eqn{BF_2^T}.
 }
 \description{
@@ -47,12 +47,11 @@ Bowen-Fenner index for tholeiitic and calc-alkaline
 data(cath,package='GeoplotR')
 
 oldpar <- par(mfrow=c(2,2),mar=c(4,4.5,2,0))
-on.exit(par(oldpar))
 
-A <- cath[,'Na2O']+cath[,'K2O']
-F <- cath[,'FeOT']
-T <- cath[,'TiO2']
-M <- cath[,'MgO']
+a <- cath[,'Na2O']+cath[,'K2O']
+f <- cath[,'FeOT']
+t <- cath[,'TiO2']
+m <- cath[,'MgO']
 
 CA <- (cath$affinity=='ca')
 TH <- (cath$affinity=='th')
@@ -62,17 +61,17 @@ dTH <- list()
 
 titles <- c('BF1','BF2F','BF2T','BF2')
 
-dCA[[1]] <- density(BF(A=A[CA],F=F[CA],M=M[CA],twostage=FALSE))
-dTH[[1]] <- density(BF(A=A[TH],F=F[TH],M=M[TH],twostage=FALSE))
+dCA[[1]] <- density(BF(a=a[CA],f=f[CA],m=m[CA],twostage=FALSE))
+dTH[[1]] <- density(BF(a=a[TH],f=f[TH],m=m[TH],twostage=FALSE))
 
-dCA[[2]] <- density(BF(A=A[CA],F=F[CA],M=M[CA],twostage=TRUE))
-dTH[[2]] <- density(BF(A=A[TH],F=F[TH],M=M[TH],twostage=TRUE))
+dCA[[2]] <- density(BF(a=a[CA],f=f[CA],m=m[CA],twostage=TRUE))
+dTH[[2]] <- density(BF(a=a[TH],f=f[TH],m=m[TH],twostage=TRUE))
 
-dCA[[3]] <- density(BF(A=A[CA],M=M[CA],T=T[CA],twostage=TRUE))
-dTH[[3]] <- density(BF(A=A[TH],M=M[TH],T=T[TH],twostage=TRUE))
+dCA[[3]] <- density(BF(a=a[CA],m=m[CA],t=t[CA],twostage=TRUE))
+dTH[[3]] <- density(BF(a=a[TH],m=m[TH],t=t[TH],twostage=TRUE))
 
-dCA[[4]] <- density(BF(A=A[CA],F=F[CA],M=M[CA],T=T[CA],twostage=TRUE))
-dTH[[4]] <- density(BF(A=A[TH],F=F[TH],M=M[TH],T=T[TH],twostage=TRUE))
+dCA[[4]] <- density(BF(a=a[CA],f=f[CA],m=m[CA],t=t[CA],twostage=TRUE))
+dTH[[4]] <- density(BF(a=a[TH],f=f[TH],m=m[TH],t=t[TH],twostage=TRUE))
 
 for (i in 1:4){
     matplot(cbind(dCA[[i]]$x,dTH[[i]]$x),
@@ -83,6 +82,8 @@ for (i in 1:4){
     legend('topleft',legend=c('Cascades','Iceland'),
            lty=1,col=c('red','black'))
 }
+
+par(oldpar)
 
 }
 \references{

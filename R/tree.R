@@ -57,11 +57,23 @@
 #' @export
 cart <- function(dat,option=1,type=c("class","prob","vector","matrix"),
                  plot=FALSE,...){
-    cdat <- dat4cart(dat,option=option)
     if (option==1) tree <- .tectotree_all
     else if (option==2) tree <- .tectotree_HFS
     else if (option==3) tree <- .tectotree_ratios
     else stop('Illegal option provided to cart function.')
+    if (is.character(dat)) dat <- utils::type.convert(as.data.frame(dat),as.is=TRUE)
+    cdat <- dat4cart(as.data.frame(dat),option=option)
+    # missing predictors are handled by the surrogate splits of the tree
+    predictors <- setdiff(names(attr(tree$terms,'dataClasses')),'AFFINITY')
+    if (!any(predictors %in% names(cdat))){
+        stop('The input data do not contain any of the predictors of the tree.')
+    }
+    for (predictor in predictors){
+        if (is.null(cdat[[predictor]])) cdat[[predictor]] <- NA
+        if (!is.numeric(cdat[[predictor]])){ # e.g. from a character matrix
+            cdat[[predictor]] <- as.numeric(as.character(cdat[[predictor]]))
+        }
+    }
     out <- stats::predict(tree,newdata=cdat,type=type[1])
     if (plot) {
         xy <- graphics::plot(tree)
@@ -147,9 +159,10 @@ rpart_predict_leaves <- function(rp, newdata, type = "where"){
             LEAF <- all.leaves[i]
             while (LEAF > node) {
                 LEAF <- trunc(LEAF/2)
-                if (LEAF == node) 
-                  result[i] <- TRUE
-                break
+                if (LEAF == node) {
+                    result[i] <- TRUE
+                    break
+                }
             }
         }
         return(result)

@@ -47,7 +47,8 @@ function.}
 }
 \value{
 if \code{type='LDA'} or \code{type='QDA'}, a list with
-    components \code{class}, \code{posterior} and \code{x};
+    components \code{class}, \code{posterior} and \code{x}
+    (\code{NA} for incomplete samples);
     otherwise a table with labels for \code{MORB}, \code{IAB} and
     \code{OIB}.
 }
@@ -56,7 +57,7 @@ Ti-Zr-Y tectonic discrimination diagram
 }
 \examples{
 data(test,package='GeoplotR')
-TiZrY(Ti=wtpct2ppm(test[,'TiO2']),
+TiZrY(Ti=wtpct2ppm(test[,'TiO2'],'TiO2'),
       Zr=test[,'Zr'],Y=test[,'Y'],
       type='QDA',ternary=FALSE)
 }

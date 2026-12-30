@@ -4,13 +4,26 @@
 \alias{Catanorm}
 \title{Barth-Niggli's molecular norm}
 \usage{
-Catanorm(WR)
+Catanorm(WR, ferric = 0)
 }
 \arguments{
 \item{WR}{a data frame with whole rock data}
+
+\item{ferric}{the fraction (between 0 and 1) of the total iron that is
+ferric. Only used for samples that specify their iron content as
+\code{FeOT} (or \code{FeOt}), without \code{FeO} or
+\code{Fe2O3}. The default value (0) treats all iron as FeO,
+so that no magnetite or hematite is formed.}
 }
 \value{
-a data frame with the inferred normative mineralogical composition.
+a data frame with the inferred normative mineralogical
+    composition, in which \code{wo}, \code{en} and \code{fs} are
+    the composition of the pyroxenes (in \%), \code{fo} and
+    \code{fa} are the composition of olivine (in \%), and
+    \code{wol} is free wollastonite. If the silica deficit of
+    extremely undersaturated rocks exceeds that which can be
+    accommodated by the normative minerals, then \code{sum}
+    exceeds 100\% by the remaining deficit.
 }
 \description{
 Calculates the cationic norm of Niggli (1948)

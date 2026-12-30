@@ -30,7 +30,7 @@ An-Ab-Or diagram for tonalite, trondhjemite,
 \examples{
 data(TTG,package='GeoplotR')
 norm <- CIPW(TTG)
-AnAbOr(norm)
+AnAbOr(An=norm[,'An'],Ab=norm[,'Ab'],Or=norm[,'Or'])
 }
 \references{
 Barker, F., 1979, Trondhjemite: Definition,

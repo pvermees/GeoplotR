@@ -1,10 +1,10 @@
 #' @title A-F-M
 #' @description A-F-M diagram
-#' @param A vector with (Na\eqn{_2}O+K\eqn{_2}O) concentrations (in
+#' @param a vector with (Na\eqn{_2}O+K\eqn{_2}O) concentrations (in
 #'     wt\%)
-#' @param F vector with (FeO + FeO\eqn{_2}O\eqn{_3}) concentrations
+#' @param f vector with (FeO + FeO\eqn{_2}O\eqn{_3}) concentrations
 #'     (in wt\%)
-#' @param M vector with MgO concentrations (in wt\%)
+#' @param m vector with MgO concentrations (in wt\%)
 #' @param genetic logical. If \code{TRUE}, uses the logratio fit of
 #'     Vermeesch and Pease (2021). Otherwise uses the empirical fit of
 #'     Irvine and Baragar (1971).
@@ -65,44 +65,46 @@
 #' @examples
 #' data(cath,package='GeoplotR')
 #'
-#' A <- cath[,'Na2O']+cath[,'K2O']
-#' F <- cath[,'FeOT']
-#' M <- cath[,'MgO']
+#' a <- cath[,'Na2O']+cath[,'K2O']
+#' f <- cath[,'FeOT']
+#' m <- cath[,'MgO']
 #' bg <- ifelse(cath[,'affinity']=="th","red","white")
 #' 
 #' # 1. Irvine and Baragar (1971):
 #' 
-#' AFM(A=A,F=F,M=M,genetic=FALSE,bg=bg,dcol='blue',pch=21)
+#' AFM(a=a,f=f,m=m,genetic=FALSE,bg=bg,dcol='blue',pch=21)
 #' 
 #' # 2. Vermeesch and Pease (2021):
 #' 
 #' oldpar <- par(mfrow=c(2,2),mar=c(4,4,0,0))
-#' on.exit(par(oldpar))
 #'
 #' tern <- c(TRUE,FALSE,TRUE,FALSE)
 #' stag <- c(TRUE,TRUE,FALSE,FALSE)
 #' for (i in 1:4){
-#'    AFM(A,F,M,ternary=tern[i],decision=TRUE,
+#'    AFM(a,f,m,ternary=tern[i],decision=TRUE,
 #'        twostage=stag[i],pch=21,bw=0.2,
 #'        padding=0.15,bg=bg)
 #' }
+#'
+#' par(oldpar)
 #' 
 #' @export
-AFM <- function(A,F,M,genetic=TRUE,ternary=TRUE,twostage=TRUE,
+AFM <- function(a,f,m,genetic=TRUE,ternary=TRUE,twostage=TRUE,
                 kde=TRUE,decision=TRUE,bty='n',asp=1,
                 xpd=FALSE,bw="nrd0",pch=21,bg=NULL,dlwd=1.5,
                 dcol='blue',padding=0.15,xlim=NULL,ylim=NULL,
                 show.labels=FALSE,short=TRUE,...){
-    miss <- (missing(A)|missing(F)|missing(M))
+    miss <- (missing(a)|missing(f)|missing(m))
     if (miss){
-        A <- NULL
-        F <- NULL
-        M <- NULL
+        a <- NULL
+        f <- NULL
+        m <- NULL
         out <- NULL
         kde <- FALSE
     } else if (genetic){
-        uv <- alr(cbind(F,A,M))
-        out <- BF(A=A,F=F,M=M,twostage=twostage)
+        uv <- alr(cbind(f,a,m))
+        out <- BF(a=a,f=f,m=m,twostage=twostage)
+        if (sum(!is.na(out))<2) kde <- FALSE # not enough data
         if (is.null(bg)) bg <- ((out>0)+1)
     }
     if (genetic){
@@ -111,17 +113,18 @@ AFM <- function(A,F,M,genetic=TRUE,ternary=TRUE,twostage=TRUE,
             maxu <- 10
         } else {
             if (twostage){
-                uvp <- BF_Fe2(A,F,M,project=TRUE)
-                minu <- min(uvp[,1])
-                maxu <- max(uvp[,1])+padding*(max(uvp[,1])-.BF_Fe2$xyi[1])
+                uvp <- BF_Fe2(a,f,m,project=TRUE)
+                minu <- min(uvp[,1],na.rm=TRUE)
+                maxu <- max(uvp[,1],na.rm=TRUE)
+                maxu <- maxu+padding*(maxu-.BF_Fe2$xyi[1])
             } else {
                 r <- sqrt(rowSums(sweep(uv,2,.BF_Fe1$xy0,'-')^2))
-                R <- max(r)*(1+padding)
-                minu <- min(uv[,1])
+                R <- max(r,na.rm=TRUE)*(1+padding)
+                minu <- min(uv[,1],na.rm=TRUE)
                 maxu <- .BF_Fe1$xy0[1]+R*cos(-.BF_Fe1$p[2]/.BF_Fe1$p[1])
             }
-            minv <- min(uv[,2])
-            maxv <- max(uv[,2])
+            minv <- min(uv[,2],na.rm=TRUE)
+            maxv <- max(uv[,2],na.rm=TRUE)
         }
         if (decision){
             nuv <- 100
@@ -151,7 +154,7 @@ AFM <- function(A,F,M,genetic=TRUE,ternary=TRUE,twostage=TRUE,
             }
         } else {
             if (kde){
-                dens <- stats::density(out,bw=bw)
+                dens <- stats::density(out,bw=bw,na.rm=TRUE)
                 if (twostage){
                     alpha <- atan(-.BF_Fe2$b[2])
                     # 1. density
@@ -222,7 +225,7 @@ AFM <- function(A,F,M,genetic=TRUE,ternary=TRUE,twostage=TRUE,
                        show.labels=show.labels,short=short)
         }
     } else {
-        out <- xyzplot(json=.AFM,X=F,Y=A,Z=M,xyzlab=c('F','A','M'),
+        out <- xyzplot(json=.AFM,X=f,Y=a,Z=m,xyzlab=c('F','A','M'),
                        dlwd=dlwd,dcol=dcol,pch=pch,bg=bg,
                        show.labels=show.labels,short=short,...)
     }

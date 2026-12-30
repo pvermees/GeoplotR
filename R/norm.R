@@ -17,7 +17,7 @@ get_mol_wt <- function(WR){
         Ti=47.867,
         Mn=54.938,
         Fe=55.84,
-        F=18.998
+        "F"=18.998
     )
 
     molecularWeight <- function(formula){
@@ -42,6 +42,30 @@ get_mol_wt <- function(WR){
     mol.wt
 }
 
+# Converts total iron (FeOT or FeOt) to FeO and Fe2O3, for those samples
+# in which neither of the latter two is given. ferric = Fe3+/(Fe2+ + Fe3+)
+split_FeOT <- function(dat,ferric=0){
+    if (!is.numeric(ferric) || length(ferric)!=1 || is.na(ferric) ||
+        ferric<0 || ferric>1){
+        stop("Argument 'ferric' must be a number between 0 and 1.")
+    }
+    dat <- as.data.frame(dat)
+    iFeOT <- which(toupper(colnames(dat))=='FEOT')
+    if (length(iFeOT)>0){
+        FeOT <- dat[[iFeOT[1]]]
+        for (ox in c('FeO','Fe2O3')){
+            if (is.null(dat[[ox]])) dat[[ox]] <- rep(NA_real_,nrow(dat))
+        }
+        MW <- get_mol_wt()['MW',]
+        i <- which(is.na(dat$FeO) & is.na(dat$Fe2O3) & !is.na(FeOT))
+        dat$FeO[i] <- FeOT[i]*(1-ferric)
+        dat$Fe2O3[i] <- FeOT[i]*ferric*MW['Fe2O3']/(2*MW['FeO'])
+    } else if (!any(c('FeO','Fe2O3') %in% colnames(dat))){
+        warning('The data do not contain any iron (FeO, Fe2O3 or FeOT).')
+    }
+    dat
+}
+
 millications <- function(x){
 
     mol.wt <- get_mol_wt()
@@ -50,7 +74,7 @@ millications <- function(x){
     if(ncol(x)==1){
         x <- t(x)
     }
-    oxides <- c("SiO2","TiO2","Al2O3","Fe2O3","FeO","FeOt","MnO","MgO",
+    oxides <- c("SiO2","TiO2","Al2O3","Fe2O3","FeO","MnO","MgO",
                 "CaO","Na2O","K2O","H2O.PLUS","CO2","P2O5","F","S")
     oxides <- oxides[oxides%in%colnames(x)]
     ee <- sapply(1:nrow(x),function(f){
@@ -85,7 +109,14 @@ millications <- function(x){
 #' @param cancrinite logical. Is cancrinite present?
 #' @param spinel logical. Shall be spinel calculated for rocks with SiO\code{_2 < 45}\%?
 #' @param complete.results logical. Remove rows with incomplete results?
+#' @param ferric the fraction (between 0 and 1) of the total iron that is
+#'     ferric. Only used for samples that specify their iron content as
+#'     \code{FeOT} (or \code{FeOt}), without \code{FeO} or
+#'     \code{Fe2O3}. The default value (0) treats all iron as FeO,
+#'     so that no magnetite or hematite is formed.
 #' @return a data frame with the inferred normative mineralogical composition.
+#'     A negative leucite (\code{Lc}) content means that the rock is too
+#'     undersaturated in silica for the norm to be calculated.
 #' @references Janousek, V., Farrow, C.M. and Erban, V.,
 #' 2006. Interpretation of whole-rock geochemical data in igneous
 #' geochemistry: introducing Geochemical Data Toolkit
@@ -99,18 +130,19 @@ millications <- function(x){
 #' norm <- CIPW(cath)
 #' @export
 CIPW <- function(wrdata,normsum=FALSE,cancrinite=FALSE,
-                 spinel=FALSE,complete.results=FALSE){
+                 spinel=FALSE,complete.results=FALSE,ferric=0){
+
+    wrdata <- split_FeOT(wrdata,ferric=ferric)
 
     CIPW.main <- function(wrdata,normsum=FALSE,cancrinite=FALSE,spinel=FALSE){
         result.names <- c("Q","C","Or","Ab","An","Lc","Ne","Kp","Nc","Ac","Ns","Ks","Di","MgDi",
                           "FeDi","Wo","Hy","En","Fs","Ol","Fo","Fa","Dcs","Mt","Il","Hm","Tn","Pf",
                           "Ru","Ap","Fr","Py","Cc","Sp","MgSp","FeSp","Sum") 
-        on.exit(options("show.error.messages"=TRUE))
 
         ######################################################################
         #                              Main function                         #
         ######################################################################
-        CIPWnorm <- function(x){
+        CIPWnorm <- function(x,SiO2){ # x in moles, SiO2 in wt%
             names(x) <- c("si","ti","al","fe3","fe2","mn","mg","ca","na","k","H2O","co2","p","fl","s")
             x <- as.list(x)
             si <- x$si
@@ -173,7 +205,11 @@ CIPW <- function(wrdata,normsum=FALSE,cancrinite=FALSE,
                 }
             }
 
-            if (cancrinite){y$nc <- co2; na <- na - y$nc}
+            if (cancrinite){
+                y$nc <- min(co2,na)
+                na <- na - y$nc
+                co2 <- co2 - y$nc
+            }
 
             if(!is.na(co2)){
                 if (ca >= co2){
@@ -277,20 +313,23 @@ CIPW <- function(wrdata,normsum=FALSE,cancrinite=FALSE,
                 fe3 <- 0
             }
 
-            y$fer <- fe2 / (fe2 + mg)
-            y$mgr <- mg / (fe2 + mg)
             y$femg <- fe2 + mg
+            if (y$femg > 0){ # otherwise zero
+                y$fer <- fe2 / y$femg
+                y$mgr <- mg / y$femg
+            }
 
-            if (spinel& si< 45){
+            if (spinel & SiO2 < 45){
                 if (y$femg <= y$cor){
                     y$mgsp <- y$mgr * y$femg
                     y$fesp <- y$fer * y$femg
-                    y$cor <- y$cor - y$mgsp - y$fesp
-
+                    y$cor <- y$cor - y$femg
+                    y$femg <- 0
+                } else {
                     y$mgsp <- y$mgr * y$cor
                     y$fesp <- y$fer * y$cor
+                    y$femg <- y$femg - y$cor
                     y$cor <- 0
-                    y$femg <- y$femg - y$mgsp - y$fesp
                 }
             }
 
@@ -438,18 +477,17 @@ CIPW <- function(wrdata,normsum=FALSE,cancrinite=FALSE,
 
         # Add missing columns for majors
         ################################
-        wrdata <- sapply(oxides,function(f){
+        ns <- nrow(wrdata)
+        samples <- rownames(wrdata)
+        wrdata <- vapply(oxides,function(f){
             if(!any(colnames(wrdata)==f)){
-                return(rep(NA,nrow(wrdata)))
+                return(rep(NA_real_,ns))
             } else {
-                return(wrdata[,f])
+                return(as.numeric(wrdata[,f]))
             }
-        },simplify=TRUE)
-
-
-        try.it <- function(x){
-            CIPWnorm(x)
-        }
+        },FUN.VALUE=numeric(ns))
+        # vapply returns a vector if there is only one sample
+        wrdata <- matrix(wrdata,nrow=ns,dimnames=list(samples,oxides))
 
         if(nrow(wrdata)==0){
             results <- matrix(numeric(0),nrow=0,ncol=length(result.names))
@@ -462,14 +500,9 @@ CIPW <- function(wrdata,normsum=FALSE,cancrinite=FALSE,
         results <- sapply(1:nrow(wrdata),function(fff){
             dataset <- wrdata[fff,oxides]/MW[oxides]
             dataset[is.na(dataset)] <- 0
-            options(show.error.messages = FALSE)
-            res <- try(try.it(dataset))
-            options(show.error.messages = TRUE)
-            
-            if((class(res[1]))!="numeric"){
-                cat("Sample",rownames(wrdata)[fff],"- ")
-                err <- res[1]
-                cat("Error in calculation\n")
+            res <- try(CIPWnorm(dataset,SiO2=dataset["SiO2"]*MW["SiO2"]),silent=TRUE)
+            if(!is.numeric(res)){
+                message("Sample ",rownames(wrdata)[fff]," - Error in calculation")
                 w <- rep(NA,length(result.names))
             } else {
                 w <- res
@@ -486,10 +519,10 @@ CIPW <- function(wrdata,normsum=FALSE,cancrinite=FALSE,
 
     results <- CIPW.main(wrdata,normsum=normsum,cancrinite=cancrinite,spinel=spinel)
     if(!complete.results){
-        results <- results[,is.na(match(colnames(results),c("En","Fs","Fo","Fa","MgDi","FeDi")))]
+        results <- results[,is.na(match(colnames(results),c("En","Fs","Fo","Fa","MgDi","FeDi"))),drop=FALSE]
         ee <- apply(results==0,2,sum,na.rm=TRUE)
-        results <- results[,ee!=nrow(results)]
-        results <- results[!is.na(results[,"Sum"]),]
+        results <- results[,ee!=nrow(results),drop=FALSE]
+        results <- results[!is.na(results[,"Sum"]),,drop=FALSE]
     }
 
     invisible(results)
@@ -498,7 +531,19 @@ CIPW <- function(wrdata,normsum=FALSE,cancrinite=FALSE,
 #' @title Barth-Niggli's molecular norm
 #' @description Calculates the cationic norm of Niggli (1948)
 #' @param WR a data frame with whole rock data
-#' @return a data frame with the inferred normative mineralogical composition.
+#' @param ferric the fraction (between 0 and 1) of the total iron that is
+#'     ferric. Only used for samples that specify their iron content as
+#'     \code{FeOT} (or \code{FeOt}), without \code{FeO} or
+#'     \code{Fe2O3}. The default value (0) treats all iron as FeO,
+#'     so that no magnetite or hematite is formed.
+#' @return a data frame with the inferred normative mineralogical
+#'     composition, in which \code{wo}, \code{en} and \code{fs} are
+#'     the composition of the pyroxenes (in \%), \code{fo} and
+#'     \code{fa} are the composition of olivine (in \%), and
+#'     \code{wol} is free wollastonite. If the silica deficit of
+#'     extremely undersaturated rocks exceeds that which can be
+#'     accommodated by the normative minerals, then \code{sum}
+#'     exceeds 100\% by the remaining deficit.
 #' @references Janousek, V., Farrow, C.M. and Erban, V.,
 #' 2006. Interpretation of whole-rock geochemical data in igneous
 #' geochemistry: introducing Geochemical Data Toolkit
@@ -510,12 +555,12 @@ CIPW <- function(wrdata,normsum=FALSE,cancrinite=FALSE,
 #' data(cath, package='GeoplotR')
 #' norm  <-  Catanorm(cath)
 #' @export
-Catanorm <- function(WR){
-    result.names <- c("Q","C","Or","Plag","Ab","An","Lc","Ne","Kp","Ac",
-                    "Ns","Ks","Hy","Di","Wo %","En %","Fs %","Ol",
-                    "Fo %","Fa %","Cs","Mt","Hm","Il","Tn","Pf",
-                    "Ru","Ap","Fr","Py","Cc","Sum")
-    on.exit(options("show.error.messages"=TRUE))
+Catanorm <- function(WR,ferric=0){
+    WR <- split_FeOT(WR,ferric=ferric)
+    result.names <- c("qtz","cor","ort","plg","ab","an","lc",
+                      "ne","kp","ac","ns","ks","hy","di","wo",
+                      "en","fs","ol","fo","fa","cs","mt","hm",
+                      "il","tn","pf","ru","ap","fr","pr","cc","wol","sum")
 
     ######################################################################
     #                  Main function
@@ -541,7 +586,7 @@ Catanorm <- function(WR){
         norm.names <- c("qtz","cor","ort","plg","ab","an","lc",
                       "ne","kp","ac","ns","ks","hy","di","wo",
                       "en","fs","ol","fo","fa","cs","mt","hm",
-                      "il","tn","pf","ru","ap","fr","pr","cc","mgr")
+                      "il","tn","pf","ru","ap","fr","pr","cc","wol","mgr")
         y <- rep(0,length(norm.names))
         names(y) <- norm.names
         y <- as.list(y)
@@ -582,7 +627,7 @@ Catanorm <- function(WR){
         if (na <= fe3){
             y$ac <- 4 * na; fe3 <- fe3 - na; si <- si - 2 * na; na <- 0
         }else{
-            y$ac <- 4 * fe3; si <- si - 2 * fe3; fe3 <- 0
+            y$ac <- 4 * fe3; na <- na - fe3; si <- si - 2 * fe3; fe3 <- 0
         }
 
         y$ns <- 1.5 * na; si <- si - .5 * na; na <- 0
@@ -660,7 +705,7 @@ Catanorm <- function(WR){
         }
 
         if (y$lc >= 4 * y$qtz){
-            y$p <- 3 * y$qtz; y$lc <- y$lc - 4 * y$qtz; y$qtz <- 0
+            y$kp <- 3 * y$qtz; y$lc <- y$lc - 4 * y$qtz; y$qtz <- 0
             w <- .Ende(y)
             return(w)
         }else{
@@ -687,6 +732,7 @@ Catanorm <- function(WR){
     }
 
     .Ende <- function(y){
+        y$wol <- y$wo # free wollastonite, before y$wo is reused for pyroxene
         if(y$di>0){
             y$en <- y$mgr/2
             y$fs <- 50 - y$en
@@ -707,11 +753,10 @@ Catanorm <- function(WR){
         y$plg <- y$ab+y$an
 
         w <- unlist(y)
-        w <- w[1:31]
+        w <- w[1:32]
+        # skip ab and an (in plg), and the pyroxene and olivine compositions
         suma <- sum(w[-c(5,6,15,16,17,19,20)])
-        w[32] <- suma
-        names(w)[32] <- "sum"
-        return(w)
+        return(c(w,sum=suma))
     }
 
 
@@ -721,16 +766,12 @@ Catanorm <- function(WR){
     oxides <- c("SiO2","TiO2","Al2O3","Fe2O3","FeO","MnO",
               "MgO","CaO","Na2O","K2O","CO2","P2O5","F","S")
 
-    try.it <- function(x){
-        Catanorm.main(x)
-    }
-
     milli <- millications(WR)
     missing.oxides <- oxides[!oxides %in% colnames(milli)]
     if(length(missing.oxides) > 0){
-        for(ox in missing.oxides){
-            milli <- cbind(milli, stats::setNames(data.frame(rep(0, nrow(milli))), ox))
-        }
+        zeros <- matrix(0,nrow=nrow(milli),ncol=length(missing.oxides),
+                        dimnames=list(NULL,missing.oxides))
+        milli <- cbind(milli,zeros)
     }
     milli <- milli[,oxides,drop=FALSE]
 
@@ -740,12 +781,8 @@ Catanorm <- function(WR){
         suma <- 100/suma
         wrdata <- milli[fff,oxides]*suma
         wrdata[is.na(wrdata)] <- 0
-        options(show.error.messages = FALSE)
-        res <- try(try.it(wrdata))
-        options(show.error.messages = TRUE)
-        
-        if((class(res[1]))!="numeric"){
-            err <- res[1]
+        res <- try(Catanorm.main(wrdata),silent=TRUE)
+        if(!is.numeric(res)){
             w <- rep(NA,length(result.names))
         }else{
             w <- res
@@ -754,15 +791,17 @@ Catanorm <- function(WR){
     },simplify=TRUE)
     
     results <- t(results)
+    colnames(results) <- result.names
     rownames(results) <- rownames(WR)
     
-    results <- results[results[,"sum"]!=0,]
+    good <- which(results[,"sum"]!=0) # skips NA
+    results <- results[good,,drop=FALSE]
     ee <- apply(results==0,2,sum,na.rm=TRUE)
-    results <- results[,ee!=nrow(results)]
+    results <- results[,ee!=nrow(results),drop=FALSE]
         
     if(nrow(results)<nrow(WR)){
-        cat("\nNot calculated: \n")
-        print(rownames(WR)[is.na(match(rownames(WR),rownames(results)))])
+        message("Not calculated: ",
+                paste(setdiff(rownames(WR),rownames(results)),collapse=", "))
     }
 
     invisible(results)

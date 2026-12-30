@@ -8,7 +8,7 @@
 #'     doi:10.1029/2005GC001092
 #' @examples
 #' data(training,package='GeoplotR')
-#' TiZrY(wtpct2ppm(training[,'TiO2']),training[,'Zr'],Y=training[,'Y'])
+#' TiZrY(wtpct2ppm(training[,'TiO2'],'TiO2'),training[,'Zr'],Y=training[,'Y'])
 NULL
 
 #' @title test data
@@ -21,7 +21,7 @@ NULL
 #'     doi:10.1029/2005GC001092
 #' @examples
 #' data(test,package='GeoplotR')
-#' TiZrY(wtpct2ppm(test[,'TiO2']),test[,'Zr'],test[,'Y'])
+#' TiZrY(wtpct2ppm(test[,'TiO2'],'TiO2'),test[,'Zr'],test[,'Y'])
 NULL
 
 #' @title A-F-M data
@@ -36,10 +36,10 @@ NULL
 #' @examples
 #' data(cath,package='GeoplotR')
 #' ca <- cath[cath$affinity=='ca',]
-#' A <- cath[,'Na2O']+cath[,'K2O']
-#' F <- cath[,'FeOT']
-#' M <- cath[,'MgO']
-#' AFM(A,F,M,pch=16,col=ifelse(cath$affinity=='th','red','white'))
+#' a <- cath[,'Na2O']+cath[,'K2O']
+#' f <- cath[,'FeOT']
+#' m <- cath[,'MgO']
+#' AFM(a,f,m,pch=16,col=cath$affinity)
 #' legend('topleft',legend=c('Cascades','Iceland'),pch=16,col=c(1,2))
 NULL
 
@@ -57,5 +57,5 @@ NULL
 #' @examples
 #' data(TTG,package='GeoplotR')
 #' norm <- CIPW(TTG)
-#' AnAbOr(norm)
+#' AnAbOr(An=norm[,'An'],Ab=norm[,'Ab'],Or=norm[,'Or'])
 NULL

@@ -9,7 +9,7 @@ MOIB, OIB and IAB training set from Vermeesch (2006)
 }
 \examples{
 data(training,package='GeoplotR')
-TiZrY(wtpct2ppm(training[,'TiO2']),training[,'Zr'],Y=training[,'Y'])
+TiZrY(wtpct2ppm(training[,'TiO2'],'TiO2'),training[,'Zr'],Y=training[,'Y'])
 }
 \references{
 Vermeesch, P., 2006, Tectonic discrimination diagrams

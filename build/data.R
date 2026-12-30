@@ -3,18 +3,19 @@
 source('R/AFM.R')
 source('R/DA.R')
 source('R/toolbox.R')
+source('R/json.R')
 
 tosave <- NULL
 
 message('load csv files')
 
-training <- read.csv('inst/training.csv',header=TRUE,check.names=FALSE)
+training <- read.csv('inst/training.csv',header=TRUE,stringsAsFactors=TRUE,check.names=FALSE)
 save(training,file="data/training.rda",version=2)
 
-test <- read.csv('inst/test.csv',header=TRUE,check.names=FALSE)
+test <- read.csv('inst/test.csv',header=TRUE,stringsAsFactors=TRUE,check.names=FALSE)
 save(test,file="data/test.rda",version=2)
 
-cath <- read.csv('inst/cath.csv',header=TRUE)
+cath <- read.csv('inst/cath.csv',header=TRUE,stringsAsFactors=TRUE)
 save(cath,file="data/cath.rda",version=2)
 
 TTG <- read.csv('inst/TTG.csv',header=TRUE)
@@ -46,13 +47,14 @@ message('read json files')
 .ThNbLaYb <- fromJSON(file='inst/ThNb_LaYb.json')
 .TiZr <- fromJSON(file='inst/TiZr.json')
 .AFM <- fromJSON(file='inst/AFM.json')
+.ATM <- fromJSON(file='inst/ATM.json')
 .QAP <- fromJSON(file='inst/QAP.json')
 .FAP <- fromJSON(file='inst/FAP.json')
 .QAP_volcanic <- fromJSON(file='inst/QAP_volcanic.json')
 .FAP_volcanic <- fromJSON(file='inst/FAP_volcanic.json')
 tosave <- c(tosave,'.TAS','.TAS_plutonic','.AnAbOr','.CrY','.LaYb',
             '.SrY','.ThCo','.YNb','.YNbRb','.YbTa','.YbTaRb',
-            '.NbLaYb','.ThNbLaYb','.TiZr','.AFM',
+            '.NbLaYb','.ThNbLaYb','.TiZr','.AFM','.ATM',
             '.QAP','.FAP','.QAP_volcanic','.FAP_volcanic')
 
 message('Build TiZrY DA')

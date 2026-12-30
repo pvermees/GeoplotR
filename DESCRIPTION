@@ -1,10 +1,10 @@
 Package: GeoplotR
 Title: Toolbox for Geochemical Plots
 Version: 1.0
-Date: 2026-10-25
+Date: 2026-12-30
 Imports: MASS, rpart
 Authors@R: person("Pieter", "Vermeesch", , "p.vermeesch@ucl.ac.uk", role = c("aut", "cre"))
-Description: Plots TAS diagrams, tectonic discrimination diagrams, genetic Fenner/Bowen trends, calculates CIPW and Niggli norms.
+Description: Implements geochemical classification algorithms, generates tectonic discrimination diagrams, calculates genetic Fenner/Bowen indices, performs normative calculations.
 Author: Pieter Vermeesch [aut, cre]
 Maintainer: Pieter Vermeesch <p.vermeesch@ucl.ac.uk>
 Depends: R (>= 3.0.0)
@@ -12,3 +12,4 @@ License: GPL-3
 LazyData: no
 Encoding: UTF-8
 Config/roxygen2/version: 8.1.1
+RoxygenNote: 7.3.3

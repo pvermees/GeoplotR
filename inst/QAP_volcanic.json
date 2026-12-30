@@ -57,10 +57,10 @@
 	"AT": "alkali trachyte",
 	"R": "rhyolite",
 	"D": "dacite",
-	"QT": "quartz monzodiorite",
-	"QL": "quartz diorite",
-	"T": "syenite",
-	"L": "monzonite",
+	"QT": "quartz trachyte",
+	"QL": "quartz latite",
+	"T": "trachyte",
+	"L": "latite",
 	"BA": "basalt/andesite"
     },
     "angle": {

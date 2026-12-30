@@ -4,10 +4,11 @@
 #' @description Streckeisen (1967)'s Quartz - Alkali feldspar -
 #'     Plagioclase feldspar diagram for classification of felsic and
 #'     intermediate plutonic rocks.
-#' @param Q quartz (\%)
-#' @param A alkali feldspar (\%)
-#' @param P plagioclase feldspar (\%)
-#' @param F feldspathoid (\%)
+#' @param q quartz (\%)
+#' @param a alkali feldspar (\%)
+#' @param p plagioclase feldspar (\%)
+#' @param f feldspathoid (\%). If omitted from \code{QAPF}, assumed to
+#'     be zero.
 #' @param volcanic logical. If \code{TRUE}, uses the volcanic
 #'     classification of Le Maitre et al. (2004).
 #' @param pch plot character. See \code{?par} for details.
@@ -27,58 +28,69 @@
 #' Bonin, B., and Bateman, P., 2004, Igneous Rocks: A Classification
 #' and Glossary of Terms: Cambridge University Press.
 #' @examples
-#'    out <- QAPF(Q=c(50,40,0,0,80,60),
-#'                A=c(10,20,50,0,0,20),
-#'                P=c(40,40,50,20,20,20),
-#'                F=c(0,0,0,80,0,0))
-#' @return a vector with rock names
+#'    out <- QAPF(q=c(50,40,0,0,80,60),
+#'                a=c(10,20,50,0,0,20),
+#'                p=c(40,40,50,20,20,20),
+#'                f=c(0,0,0,80,0,0))
+#' @return a vector with rock names, or \code{NA} for incomplete samples.
 #' @export
-QAPF <- function(Q=NULL,A=NULL,P=NULL,F=NULL,volcanic=FALSE,
+QAPF <- function(q=NULL,a=NULL,p=NULL,f=NULL,volcanic=FALSE,
                  pch=21,bg=NULL,show.labels=TRUE,short=TRUE,...){
     diamondplot(labels=c('A','Q','P','F'))
     if (volcanic) graphics::lines(c(0,0.65),c(0,0))
     else graphics::lines(c(0,1),c(0,0))
-    out <- rep(NA,max(length(Q),length(F)))
-    top <- (Q>=0 & F==0)
+    n <- max(length(q),length(a),length(p),length(f))
+    if (is.null(q)) q <- rep(0,n)
+    if (is.null(f)) f <- rep(0,n)
+    if (n>0 & !is.null(bg)) bg <- rep_len(bg,n)
+    if (n>0) pch <- rep_len(pch,n)
+    out <- rep(NA,n)
+    good <- !(is.na(q) | is.na(a) | is.na(p) | is.na(f))
+    top <- (good & q>=0 & f==0)
     if (volcanic){
         topjson <- .QAP_volcanic
         bottomjson <- .FAP_volcanic
-        # the following 6 lines merge the BA fields of QAP and FAP
+        # the following lines merge the BA fields of QAP and FAP
         bottomjson$labels[['BA']] <- NULL
-        FAPBA <- (F>0 & P>65 & F<10)
+        tol <- 1e-8 # so that samples on the edges belong to the BA field
+        FAPBA <- (good & f>0 & a+p>0 &
+                  p>=(0.65-tol)*(a+p) & f<=(0.1+tol)*(f+a+p))
         out[FAPBA] <- "basalt/andesite"
-        col <- which(topjson$labels %in% "basalt/andesite")+1
-        graphics::points(xyz2xy(cbind(F,A,P)[FAPBA,],neg=TRUE),pch=pch,bg=col,...)
-        bottom <- (F>0 & !FAPBA)
+        if (is.null(bg)) col <- which(topjson$labels %in% "basalt/andesite")+1
+        else col <- bg[FAPBA]
+        graphics::points(xyz2xy(cbind(f,a,p)[FAPBA,,drop=FALSE],neg=TRUE),
+                         pch=pch[FAPBA],bg=col,...)
+        bottom <- (good & f>0 & !FAPBA)
     } else {
         topjson <- .QAP
         bottomjson <- .FAP
-        bottom <- (F>0)
+        bottom <- (good & f>0)
     }
-    out[top] <- xyzplot(json=topjson,X=Q[top],Y=A[top],Z=P[top],
-                        pch=pch,bg=bg,short=short,
+    out[top] <- xyzplot(json=topjson,X=q[top],Y=a[top],Z=p[top],
+                        pch=pch[top],bg=bg[top],short=short,
                         show.labels=show.labels,add=TRUE,
                         buffered=TRUE,...)
-    out[bottom] <- xyzplot(json=bottomjson,X=F[bottom],Y=A[bottom],Z=P[bottom],
-                           pch=pch,bg=bg,short=short,show.labels=show.labels,
+    out[bottom] <- xyzplot(json=bottomjson,X=f[bottom],Y=a[bottom],Z=p[bottom],
+                           pch=pch[bottom],bg=bg[bottom],short=short,
+                           show.labels=show.labels,
                            add=TRUE,neg=TRUE,buffered=TRUE,...)
     invisible(out)
 }
 #' @rdname QAPF
 #' @export
-QAP <- function(Q=NULL,A=NULL,P=NULL,volcanic=FALSE,
+QAP <- function(q=NULL,a=NULL,p=NULL,volcanic=FALSE,
                 pch=21,bg=NULL,show.labels=TRUE,short=TRUE,...){
-    if (volcanic) son <- .QAP_volcanic
+    if (volcanic) json <- .QAP_volcanic
     else json <- .QAP
-    invisible(xyzplot(json=json,X=Q,Y=A,Z=P,pch=pch,bg=bg,
+    invisible(xyzplot(json=json,X=q,Y=a,Z=p,pch=pch,bg=bg,
                       short=short,show.labels=show.labels,...))
 }
 #' @rdname QAPF
 #' @export
-FAP <- function(F=NULL,A=NULL,P=NULL,volcanic=FALSE,
+FAP <- function(f=NULL,a=NULL,p=NULL,volcanic=FALSE,
                 pch=21,bg=NULL,show.labels=TRUE,short=TRUE,...){
-    if (volcanic) son <- .FAP_volcanic
+    if (volcanic) json <- .FAP_volcanic
     else json <- .FAP
-    invisible(xyzplot(json=json,X=F,Y=A,Z=P,pch=pch,bg=bg,
+    invisible(xyzplot(json=json,X=f,Y=a,Z=p,pch=pch,bg=bg,
                       short=short,show.labels=show.labels,...))
 }

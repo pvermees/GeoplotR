@@ -164,7 +164,7 @@ discriminant analysis for oceanic basalts
 }
 \examples{
 data(test,package='GeoplotR')
-TiSiSr(Ti=wtpct2ppm(test$TiO2),Si=wtpct2ppm(test$SiO2),Sr=test$Sr)
+TiSiSr(Ti=wtpct2ppm(test$TiO2,'TiO2'),Si=wtpct2ppm(test$SiO2,'SiO2'),Sr=test$Sr)
 }
 \references{
 Vermeesch, 2006. Tectonic discrimination diagrams

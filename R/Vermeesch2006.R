@@ -26,9 +26,11 @@ XYhelper <- function(X=NULL,Y=NULL,type,
                      f=c(1,1,1),nf=c(1,1),diagram,m,M,tot=1e6,linear=TRUE,...){
     if (identical(type[1],types[1])){
         good <- !(is.na(X) | is.na(Y))
-        if (is.null(xlim)) xlim <- getlimits(x=X[good],m=m[1],M=M[1])*nf[1]
-        if (is.null(ylim)) ylim <- getlimits(x=Y[good],m=m[2],M=M[2])*nf[2]
-        out <- xyplot(json=nominal,X=nf[1]*X,Y=nf[2]*Y,pch=pch,bg=bg,
+        if (is.null(xlim)) xlim <- getlimits(x=nf[1]*X[good],m=m[1],M=M[1])
+        if (is.null(ylim)) ylim <- getlimits(x=nf[2]*Y[good],m=m[2],M=M[2])
+        if (!is.null(X)) X <- nf[1]*X
+        if (!is.null(Y)) Y <- nf[2]*Y
+        out <- xyplot(json=nominal,X=X,Y=Y,pch=pch,bg=bg,
                       short=short,show.labels=show.labels,
                       xlim=xlim,ylim=ylim,...)
     } else {
@@ -64,7 +66,8 @@ XYhelper <- function(X=NULL,Y=NULL,type,
 #' @param ... additional arguments for the generic \code{points}
 #'     function.
 #' @return if \code{type='LDA'} or \code{type='QDA'}, a list with
-#'     components \code{class}, \code{posterior} and \code{x};
+#'     components \code{class}, \code{posterior} and \code{x}
+#'     (\code{NA} for incomplete samples);
 #'     otherwise a table with labels for \code{MORB}, \code{IAB} and
 #'     \code{OIB}.
 #' @references Pearce, J. A., and Cann, J. R., 1973, Tectonic setting
@@ -73,7 +76,7 @@ XYhelper <- function(X=NULL,Y=NULL,type,
 #'     p. 290-300.
 #' @examples
 #' data(test,package='GeoplotR')
-#' TiZrY(Ti=wtpct2ppm(test[,'TiO2']),
+#' TiZrY(Ti=wtpct2ppm(test[,'TiO2'],'TiO2'),
 #'       Zr=test[,'Zr'],Y=test[,'Y'],
 #'       type='QDA',ternary=FALSE)
 #' @export
@@ -110,7 +113,8 @@ TiZrY <- function(Ti=NULL,Zr=NULL,Y=NULL,
 #' @param ... additional arguments for the generic \code{points}
 #'     function.
 #' @return if \code{type='LDA'} or \code{type='QDA'}, a list with
-#'     components \code{class}, \code{posterior} and \code{x};
+#'     components \code{class}, \code{posterior} and \code{x}
+#'     (\code{NA} for incomplete samples);
 #'     otherwise a table with tectonic affinities.
 #' @references Meschede, M., 1986. A method of discriminating between
 #'     different types of mid-ocean ridge basalts and continental
@@ -153,7 +157,8 @@ NbZrY <- function(Nb=NULL,Zr=NULL,Y=NULL,
 #' @param ... additional arguments for the generic \code{points}
 #'     function.
 #' @return if \code{type='LDA'} or \code{type='QDA'}, a list with
-#'     components \code{class}, \code{posterior} and \code{x};
+#'     components \code{class}, \code{posterior} and \code{x}
+#'     (\code{NA} for incomplete samples);
 #'     otherwise a table with tectonic affinities.
 #' @references Wood, D.A., 1980. The application of a Th-Hf-Ta diagram
 #'     to problems of tectonomagmatic classification and to
@@ -174,17 +179,6 @@ ThTaHf <- function(Th=NULL,Ta=NULL,Hf=NULL,
                      nominal=.ThTaHf_nominal,LDA=.ThTaHf_LDA,QDA=.ThTaHf_QDA,
                      xlab='Hf',ylab='Th',zlab='Ta',
                      f=c(1,3,3),diagram='ThTaHf',...)
-    invisible(out)
-}
-
-TiSiSr <- function(Ti=NULL,Si=NULL,Sr=NULL,
-                   ternary=TRUE,pch=21,bg=NULL,
-                   show.labels=FALSE,short=TRUE,...){
-    out <- XYZhelper(X=Ti,Y=Si,Z=Sr,type=type,ternary=ternary,
-                     pch=pch,bg=bg,show.labels=show.labels,short=short,
-                     types='LDA',LDA=.ThTaHf_LDA,
-                     xlab='Ti',ylab='Si',zlab='Sr',
-                     f=c(25,1,1000),diagram='TiSiSr',...)
     invisible(out)
 }
 
@@ -209,7 +203,8 @@ TiSiSr <- function(Ti=NULL,Si=NULL,Sr=NULL,
 #' @param ... additional arguments for the generic \code{points}
 #'     function.
 #' @return if \code{type='LDA'} or \code{type='QDA'}, a list with
-#'     components \code{class}, \code{posterior} and \code{x};
+#'     components \code{class}, \code{posterior} and \code{x}
+#'     (\code{NA} for incomplete samples);
 #'     otherwise a table with labels for \code{MORB}, \code{IAB} and
 #'     \code{OIB}.
 #' @references Shervais, J.W., 1982. Ti-V plots and the petrogenesis
@@ -217,7 +212,7 @@ TiSiSr <- function(Ti=NULL,Si=NULL,Sr=NULL,
 #'     Letters, 59(1), pp.101-118.
 #' @examples
 #' data(test,package='GeoplotR')
-#' TiV(Ti=wtpct2ppm(test[,'TiO2']),V=test[,'V'],type='Shervais')
+#' TiV(Ti=wtpct2ppm(test[,'TiO2'],'TiO2'),V=test[,'V'],type='Shervais')
 #' @export
 TiV <- function(Ti=NULL,V=NULL,type=c('Shervais','LDA','QDA'),
                 ternary=FALSE,pch=21,bg=NULL,show.labels=FALSE,
@@ -321,7 +316,7 @@ TiZr_Dilek <- function(Ti=NULL,Zr=NULL,xlim=NULL,ylim=NULL,
 #'     doi:10.1029/2005GC001092
 #' @examples
 #' data(test,package='GeoplotR')
-#' TiSiSr(Ti=wtpct2ppm(test$TiO2),Si=wtpct2ppm(test$SiO2),Sr=test$Sr)
+#' TiSiSr(Ti=wtpct2ppm(test$TiO2,'TiO2'),Si=wtpct2ppm(test$SiO2,'SiO2'),Sr=test$Sr)
 #' @export
 TiSiSr <- function(Ti=NULL,Si=NULL,Sr=NULL,ternary=FALSE,pch=21,
                    bg=NULL,show.labels=FALSE,short=TRUE,xlim=NULL,

@@ -1,9 +1,9 @@
 #' @title A-T-M
 #' @description A-T-M diagram
-#' @param A vector with (Na\eqn{_2}O+K\eqn{_2}O) concentrations (in
+#' @param a vector with (Na\eqn{_2}O+K\eqn{_2}O) concentrations (in
 #'     wt\%)
-#' @param T vector with TiO\eqn{_2} concentrations
-#' @param M vector with MgO concentrations (in wt\%)
+#' @param t vector with TiO\eqn{_2} concentrations
+#' @param m vector with MgO concentrations (in wt\%)
 #' @param ternary logical. If \code{FALSE}, produces a logratio plot.
 #' @param plot logical. If \code{FALSE}, omits the graphical output
 #'     and only returns the Bowen-Fenner indices of the sample.
@@ -31,6 +31,10 @@
 #'     for details).
 #' @param ylim the y axis limits of the plot (see \code{plot.default}
 #'     for details).
+#' @param show.labels logical. If \code{TRUE}, labels the tholeiitic
+#'     and calc-alkaline fields.
+#' @param short logical. If \code{TRUE}, uses abbreviated labels (only
+#'     used if \code{show.labels} is \code{TRUE}).
 #' @param ... additional arguments for the generic \code{points}
 #'     function.
 #' @return the Bowen-Fenner indices of the samples, where positive
@@ -44,43 +48,45 @@
 #' data(cath,package='GeoplotR')
 #' 
 #' oldpar <- par(mfrow=c(2,2),mar=c(4,4,0,0))
-#' on.exit(par(oldpar))
 #'
-#' A <- cath[,'Na2O']+cath[,'K2O']
-#' T <- cath[,'TiO2']
-#' M <- cath[,'MgO']
+#' a <- cath[,'Na2O']+cath[,'K2O']
+#' t <- cath[,'TiO2']
+#' m <- cath[,'MgO']
 #' bg <- ifelse(cath[,'affinity']=="th","red","white")
 #' 
-#' ATM(A,T,M,decision=FALSE,pch=21,bg='white',cex=0.5)
+#' ATM(a,t,m,decision=FALSE,pch=21,bg='white',cex=0.5)
 #'
-#' ATM(A,T,M,ternary=TRUE,pch=21,bw=0.2,
+#' ATM(a,t,m,ternary=TRUE,pch=21,bw=0.2,
 #'     padding=0.15,bg=bg)
 #'
-#' ATM(A,T,M,ternary=FALSE,decision=TRUE,kde=TRUE,
+#' ATM(a,t,m,ternary=FALSE,decision=TRUE,kde=TRUE,
 #'     pch=21,bw=0.2,padding=0.15,bg=bg)
 #'    
 #' CA <- (cath$affinity=='ca')
 #' TH <- (cath$affinity=='th')
-#' fitCA <- ATM(A[CA],T[CA],M[CA],plot=FALSE)
-#' fitTH <- ATM(A[TH],T[TH],M[TH],plot=FALSE)
+#' fitCA <- ATM(a[CA],t[CA],m[CA],plot=FALSE)
+#' fitTH <- ATM(a[TH],t[TH],m[TH],plot=FALSE)
 #' d1 <- density(fitCA)
 #' d2 <- density(fitTH)
 #' matplot(cbind(d1$x,d2$x),cbind(d1$y,d2$y),
 #'         type='l',lty=1,xlab='BF',ylab='')
 #' legend('topleft',legend=c('Cascades','Iceland'),lty=1)
 #'
+#' par(oldpar)
+#'
 #' @export
-ATM <- function(A,T,M,ternary=TRUE,plot=TRUE,kde=TRUE,decision=TRUE,
+ATM <- function(a,t,m,ternary=TRUE,plot=TRUE,kde=TRUE,decision=TRUE,
                 bty='n',asp=1,xpd=FALSE,bw="nrd0",pch=21,bg=NULL,
                 dlty=2,dlwd=1.5,dcol='blue',padding=0.15,xlim=NULL,
-                ylim=NULL,...){
-    miss <- (missing(A)|missing(T)|missing(M))
+                ylim=NULL,show.labels=FALSE,short=TRUE,...){
+    miss <- (missing(a)|missing(t)|missing(m))
     if (miss){
         out <- NULL
         kde <- FALSE
     } else {
-        uv <- alr(cbind(T,A,M))
-        out <- BF(A=A,T=T,M=M)
+        uv <- alr(cbind(t,a,m))
+        out <- BF(a=a,t=t,m=m)
+        if (sum(!is.na(out))<2) kde <- FALSE # not enough data
         if (is.null(bg)) bg <- ((out>0)+1)
     }
     if (plot){
@@ -88,11 +94,12 @@ ATM <- function(A,T,M,ternary=TRUE,plot=TRUE,kde=TRUE,decision=TRUE,
             minu <- -10
             maxu <- 10
         } else {
-            uvp <- BF_Ti(A,T,M,project=TRUE)
-            minu <- min(uvp[,1])
-            maxu <- max(uvp[,1])+padding*(max(uvp[,1])-.BF_Ti$xyi[1])
-            minv <- min(uv[,2])
-            maxv <- max(uv[,2])
+            uvp <- BF_Ti(a,t,m,project=TRUE)
+            minu <- min(uvp[,1],na.rm=TRUE)
+            maxu <- max(uvp[,1],na.rm=TRUE)
+            maxu <- maxu+padding*(maxu-.BF_Ti$xyi[1])
+            minv <- min(uv[,2],na.rm=TRUE)
+            maxv <- max(uv[,2],na.rm=TRUE)
         }
         if (decision){
             nuv <- 100
@@ -115,7 +122,7 @@ ATM <- function(A,T,M,ternary=TRUE,plot=TRUE,kde=TRUE,decision=TRUE,
             }
         } else {
             if (kde){
-                dens <- stats::density(out,bw=bw)
+                dens <- stats::density(out,bw=bw,na.rm=TRUE)
                 alpha <- atan(-.BF_Ti$b[2])
                 # 1. density
                 D <- .BF_Ti$d*dens$x
@@ -161,6 +168,12 @@ ATM <- function(A,T,M,ternary=TRUE,plot=TRUE,kde=TRUE,decision=TRUE,
                                    lty=1,col='black')
                 graphics::text(x=xt1,y=yt1,labels=ticks,pos=2)
             }
+        }
+        if (decision){
+            if (ternary) plotlabels(diagram='ATM',ternary=TRUE,f=f,
+                                    show.labels=show.labels,short=short)
+            else plotlabels(diagram='ATM',ternary=FALSE,
+                            show.labels=show.labels,short=short)
         }
     }
     invisible(out)

@@ -12,7 +12,7 @@ Compilation of 153 tonalite-trondhjemite-granodiorite
 \examples{
 data(TTG,package='GeoplotR')
 norm <- CIPW(TTG)
-AnAbOr(norm)
+AnAbOr(An=norm[,'An'],Ab=norm[,'Ab'],Or=norm[,'Or'])
 }
 \references{
 Moyen, J. F., 2011. The composite Archaean grey

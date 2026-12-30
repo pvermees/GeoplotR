@@ -1,0 +1,22 @@
+{
+    "author": "Pieter Vermeesch",
+    "title": "ATM",
+    "type": "xyz",
+    "log": "false",
+    "axis": ["T(TiO2)","A(K2O+Na2O)","M(MgO)"],
+    "reference": "Vermeesch, P., and Pease, V., 2021. A genetic classification of the tholeiitic and calc-alkaline magma series, Geochemical Perspectives Letters, 19, 1-6, doi:10.7185/geochemlet.2125",
+    "labels": {
+	"TH" : "tholeiitic",
+	"CA" : "calc-alkaline"
+    },
+    "label_coords": {
+	"TH" : [70,10,10],
+	"CA" : [30,35,35]
+    },
+    "angle": {
+	"TH" : 0,
+	"CA" : 0 
+    }
+    
+}
+
