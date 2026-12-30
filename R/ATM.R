@@ -52,14 +52,15 @@
 #' a <- cath[,'Na2O']+cath[,'K2O']
 #' t <- cath[,'TiO2']
 #' m <- cath[,'MgO']
+#' bg <- ifelse(cath[,'affinity']=="th","red","white")
 #' 
 #' ATM(a,t,m,decision=FALSE,pch=21,bg='white',cex=0.5)
 #'
 #' ATM(a,t,m,ternary=TRUE,pch=21,bw=0.2,
-#'     padding=0.15,bg=cath[,'affinity'])
+#'     padding=0.15,bg=bg)
 #'
 #' ATM(a,t,m,ternary=FALSE,decision=TRUE,kde=TRUE,
-#'     pch=21,bw=0.2,padding=0.15,bg=cath[,'affinity'])
+#'     pch=21,bw=0.2,padding=0.15,bg=bg)
 #'    
 #' CA <- (cath$affinity=='ca')
 #' TH <- (cath$affinity=='th')

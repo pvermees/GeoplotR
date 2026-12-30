@@ -42,3 +42,20 @@ NULL
 #' AFM(a,f,m,pch=16,col=cath$affinity)
 #' legend('topleft',legend=c('Cascades','Iceland'),pch=16,col=c(1,2))
 NULL
+
+#' @title TTG data
+#' @description Compilation of 153 tonalite-trondhjemite-granodiorite
+#'     major element compositions extracted from the database of Moyen
+#'     (2011)
+#' @name TTG
+#' @docType data
+#' @keywords data
+#' @references Moyen, J. F., 2011. The composite Archaean grey
+#'     gneisses: Petrological significance, and evidence for a
+#'     non-unique tectonic setting for Archaean crustal growth,
+#'     Lithos, 123, 21-36.
+#' @examples
+#' data(TTG,package='GeoplotR')
+#' norm <- CIPW(TTG)
+#' AnAbOr(An=norm[,'An'],Ab=norm[,'Ab'],Or=norm[,'Or'])
+NULL

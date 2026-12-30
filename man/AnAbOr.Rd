@@ -28,7 +28,9 @@ An-Ab-Or diagram for tonalite, trondhjemite,
     granodiorite, and granite according to Barker (1979).
 }
 \examples{
-AnAbOr(An=c(20,10,27),Ab=c(70,75,73),Or=c(10,15,0))
+data(TTG,package='GeoplotR')
+norm <- CIPW(TTG)
+AnAbOr(An=norm[,'An'],Ab=norm[,'Ab'],Or=norm[,'Or'])
 }
 \references{
 Barker, F., 1979, Trondhjemite: Definition,

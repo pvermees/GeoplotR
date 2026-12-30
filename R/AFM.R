@@ -68,11 +68,11 @@
 #' a <- cath[,'Na2O']+cath[,'K2O']
 #' f <- cath[,'FeOT']
 #' m <- cath[,'MgO']
+#' bg <- ifelse(cath[,'affinity']=="th","red","white")
 #' 
 #' # 1. Irvine and Baragar (1971):
 #' 
-#' AFM(a=a,f=f,m=m,genetic=FALSE,
-#'     bg=cath[,'affinity'],dcol='blue',pch=21)
+#' AFM(a=a,f=f,m=m,genetic=FALSE,bg=bg,dcol='blue',pch=21)
 #' 
 #' # 2. Vermeesch and Pease (2021):
 #' 
@@ -81,8 +81,9 @@
 #' tern <- c(TRUE,FALSE,TRUE,FALSE)
 #' stag <- c(TRUE,TRUE,FALSE,FALSE)
 #' for (i in 1:4){
-#'    AFM(a,f,m,ternary=tern[i],decision=TRUE,twostage=stag[i],
-#'        pch=21,bw=0.2,padding=0.15,bg=cath[,'affinity'])
+#'    AFM(a,f,m,ternary=tern[i],decision=TRUE,
+#'        twostage=stag[i],pch=21,bw=0.2,
+#'        padding=0.15,bg=bg)
 #' }
 #'
 #' par(oldpar)

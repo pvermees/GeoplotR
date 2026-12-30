@@ -15,7 +15,9 @@
 #'     ed., Trondhjemites, Dacites, and Related Rocks, Elsevier,
 #'     Amsterdam, 659 p.
 #' @examples
-#' AnAbOr(An=c(20,10,27),Ab=c(70,75,73),Or=c(10,15,0))
+#' data(TTG,package='GeoplotR')
+#' norm <- CIPW(TTG)
+#' AnAbOr(An=norm[,'An'],Ab=norm[,'Ab'],Or=norm[,'Or'])
 #' @export
 AnAbOr <- function(An=NULL,Ab=NULL,Or=NULL,show.labels=TRUE,...){
     invisible(xyzplot(json=.AnAbOr,X=An,Y=Ab,Z=Or,
