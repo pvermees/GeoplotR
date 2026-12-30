@@ -17,7 +17,7 @@ get_mol_wt <- function(WR){
         Ti=47.867,
         Mn=54.938,
         Fe=55.84,
-        F=18.998
+        "F"=18.998
     )
 
     molecularWeight <- function(formula){

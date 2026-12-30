@@ -5,9 +5,9 @@
 \title{A-T-M}
 \usage{
 ATM(
-  A,
-  T,
-  M,
+  a,
+  t,
+  m,
   ternary = TRUE,
   plot = TRUE,
   kde = TRUE,
@@ -30,12 +30,12 @@ ATM(
 )
 }
 \arguments{
-\item{A}{vector with (Na\eqn{_2}O+K\eqn{_2}O) concentrations (in
+\item{a}{vector with (Na\eqn{_2}O+K\eqn{_2}O) concentrations (in
 wt\%)}
 
-\item{T}{vector with TiO\eqn{_2} concentrations}
+\item{t}{vector with TiO\eqn{_2} concentrations}
 
-\item{M}{vector with MgO concentrations (in wt\%)}
+\item{m}{vector with MgO concentrations (in wt\%)}
 
 \item{ternary}{logical. If \code{FALSE}, produces a logratio plot.}
 
@@ -101,29 +101,30 @@ A-T-M diagram
 data(cath,package='GeoplotR')
 
 oldpar <- par(mfrow=c(2,2),mar=c(4,4,0,0))
-on.exit(par(oldpar))
 
-A <- cath[,'Na2O']+cath[,'K2O']
-T <- cath[,'TiO2']
-M <- cath[,'MgO']
+a <- cath[,'Na2O']+cath[,'K2O']
+t <- cath[,'TiO2']
+m <- cath[,'MgO']
 
-ATM(A,T,M,decision=FALSE,pch=21,bg='white',cex=0.5)
+ATM(a,t,m,decision=FALSE,pch=21,bg='white',cex=0.5)
 
-ATM(A,T,M,ternary=TRUE,pch=21,bw=0.2,
+ATM(a,t,m,ternary=TRUE,pch=21,bw=0.2,
     padding=0.15,bg=cath[,'affinity'])
 
-ATM(A,T,M,ternary=FALSE,decision=TRUE,kde=TRUE,
+ATM(a,t,m,ternary=FALSE,decision=TRUE,kde=TRUE,
     pch=21,bw=0.2,padding=0.15,bg=cath[,'affinity'])
    
 CA <- (cath$affinity=='ca')
 TH <- (cath$affinity=='th')
-fitCA <- ATM(A[CA],T[CA],M[CA],plot=FALSE)
-fitTH <- ATM(A[TH],T[TH],M[TH],plot=FALSE)
+fitCA <- ATM(a[CA],t[CA],m[CA],plot=FALSE)
+fitTH <- ATM(a[TH],t[TH],m[TH],plot=FALSE)
 d1 <- density(fitCA)
 d2 <- density(fitTH)
 matplot(cbind(d1$x,d2$x),cbind(d1$y,d2$y),
         type='l',lty=1,xlab='BF',ylab='')
 legend('topleft',legend=c('Cascades','Iceland'),lty=1)
+
+par(oldpar)
 
 }
 \references{

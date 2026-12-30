@@ -1,7 +1,7 @@
 Package: GeoplotR
 Title: Toolbox for Geochemical Plots
 Version: 1.0
-Date: 2026-10-25
+Date: 2026-12-30
 Imports: MASS, rpart
 Authors@R: person("Pieter", "Vermeesch", , "p.vermeesch@ucl.ac.uk", role = c("aut", "cre"))
 Description: Implements geochemical classification algorithms, generates tectonic discrimination diagrams, calculates genetic Fenner/Bowen indices, performs normative calculations.

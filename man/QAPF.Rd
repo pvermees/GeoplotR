@@ -7,10 +7,10 @@
 \title{QAPF diagram}
 \usage{
 QAPF(
-  Q = NULL,
-  A = NULL,
-  P = NULL,
-  F = NULL,
+  q = NULL,
+  a = NULL,
+  p = NULL,
+  f = NULL,
   volcanic = FALSE,
   pch = 21,
   bg = NULL,
@@ -20,9 +20,9 @@ QAPF(
 )
 
 QAP(
-  Q = NULL,
-  A = NULL,
-  P = NULL,
+  q = NULL,
+  a = NULL,
+  p = NULL,
   volcanic = FALSE,
   pch = 21,
   bg = NULL,
@@ -32,9 +32,9 @@ QAP(
 )
 
 FAP(
-  F = NULL,
-  A = NULL,
-  P = NULL,
+  f = NULL,
+  a = NULL,
+  p = NULL,
   volcanic = FALSE,
   pch = 21,
   bg = NULL,
@@ -44,13 +44,13 @@ FAP(
 )
 }
 \arguments{
-\item{Q}{quartz (\%)}
+\item{q}{quartz (\%)}
 
-\item{A}{alkali feldspar (\%)}
+\item{a}{alkali feldspar (\%)}
 
-\item{P}{plagioclase feldspar (\%)}
+\item{p}{plagioclase feldspar (\%)}
 
-\item{F}{feldspathoid (\%). If omitted from \code{QAPF}, assumed to
+\item{f}{feldspathoid (\%). If omitted from \code{QAPF}, assumed to
 be zero.}
 
 \item{volcanic}{logical. If \code{TRUE}, uses the volcanic
@@ -79,10 +79,10 @@ Streckeisen (1967)'s Quartz - Alkali feldspar -
     intermediate plutonic rocks.
 }
 \examples{
-   out <- QAPF(Q=c(50,40,0,0,80,60),
-               A=c(10,20,50,0,0,20),
-               P=c(40,40,50,20,20,20),
-               F=c(0,0,0,80,0,0))
+   out <- QAPF(q=c(50,40,0,0,80,60),
+               a=c(10,20,50,0,0,20),
+               p=c(40,40,50,20,20,20),
+               f=c(0,0,0,80,0,0))
 }
 \references{
 Streckeisen, A., 1967, Classification and nomenclature

@@ -29,30 +29,30 @@ nearestpoint <- function(xy,p){
 #' @title Bowen-Fenner index
 #' @description Bowen-Fenner index for tholeiitic and calc-alkaline
 #'     magma series
-#' @param A vector with (Na\eqn{_2}O+K\eqn{_2}O) concentrations (in
+#' @param a vector with (Na\eqn{_2}O+K\eqn{_2}O) concentrations (in
 #'     wt\%)
-#' @param F vector with (FeO + FeO\eqn{_2}O\eqn{_3}) concentrations
+#' @param f vector with (FeO + FeO\eqn{_2}O\eqn{_3}) concentrations
 #'     (in wt\%)
-#' @param M vector with MgO concentrations (in wt\%)
-#' @param T vector with TiO\eqn{_2} concentrations (in wt\%)
+#' @param m vector with MgO concentrations (in wt\%)
+#' @param t vector with TiO\eqn{_2} concentrations (in wt\%)
 #' @param twostage logical. If \code{TRUE}, uses the two-stage magma
 #'     evolution model. If \code{TRUE}, uses a simple one-stage
-#'     model. Only used if \code{T} has been omitted.
+#'     model. Only used if \code{t} has been omitted.
 #' @return the Bowen-Fenner indices of the samples, where positive
 #'     values indicate calc-alkaline and negative numbers tholeiitic
 #'     compositions.
 #'
-#' If \code{F} is provided, \code{T} is omitted, and \code{twostage}
+#' If \code{f} is provided, \code{t} is omitted, and \code{twostage}
 #' is \code{FALSE}: returns the \eqn{BF_1} index of Vermeesch and
 #' Pease (2021).
 #'
-#' If \code{F} is provided, \code{T} is omitted, and \code{twostage}
+#' If \code{f} is provided, \code{t} is omitted, and \code{twostage}
 #' is \code{TRUE}: returns the \eqn{BF_2^F} index.
 #'
-#' If \code{F} is omitted and \code{T} is provided, returns the
+#' If \code{f} is omitted and \code{t} is provided, returns the
 #' \eqn{BF_2^T} index.
 #'
-#' If both \code{F} and \code{T} are provided, returns the \eqn{BF_2}
+#' If both \code{f} and \code{t} are provided, returns the \eqn{BF_2}
 #' index, which is the mean of \eqn{BF_2^F} and \eqn{BF_2^T}.
 #'
 #' @references Vermeesch, P. and Pease, V. 2021, A genetic
@@ -62,12 +62,11 @@ nearestpoint <- function(xy,p){
 #' data(cath,package='GeoplotR')
 #' 
 #' oldpar <- par(mfrow=c(2,2),mar=c(4,4.5,2,0))
-#' on.exit(par(oldpar))
 #' 
-#' A <- cath[,'Na2O']+cath[,'K2O']
-#' F <- cath[,'FeOT']
-#' T <- cath[,'TiO2']
-#' M <- cath[,'MgO']
+#' a <- cath[,'Na2O']+cath[,'K2O']
+#' f <- cath[,'FeOT']
+#' t <- cath[,'TiO2']
+#' m <- cath[,'MgO']
 #' 
 #' CA <- (cath$affinity=='ca')
 #' TH <- (cath$affinity=='th')
@@ -77,17 +76,17 @@ nearestpoint <- function(xy,p){
 #' 
 #' titles <- c('BF1','BF2F','BF2T','BF2')
 #' 
-#' dCA[[1]] <- density(BF(A=A[CA],F=F[CA],M=M[CA],twostage=FALSE))
-#' dTH[[1]] <- density(BF(A=A[TH],F=F[TH],M=M[TH],twostage=FALSE))
+#' dCA[[1]] <- density(BF(a=a[CA],f=f[CA],m=m[CA],twostage=FALSE))
+#' dTH[[1]] <- density(BF(a=a[TH],f=f[TH],m=m[TH],twostage=FALSE))
 #' 
-#' dCA[[2]] <- density(BF(A=A[CA],F=F[CA],M=M[CA],twostage=TRUE))
-#' dTH[[2]] <- density(BF(A=A[TH],F=F[TH],M=M[TH],twostage=TRUE))
+#' dCA[[2]] <- density(BF(a=a[CA],f=f[CA],m=m[CA],twostage=TRUE))
+#' dTH[[2]] <- density(BF(a=a[TH],f=f[TH],m=m[TH],twostage=TRUE))
 #' 
-#' dCA[[3]] <- density(BF(A=A[CA],M=M[CA],T=T[CA],twostage=TRUE))
-#' dTH[[3]] <- density(BF(A=A[TH],M=M[TH],T=T[TH],twostage=TRUE))
+#' dCA[[3]] <- density(BF(a=a[CA],m=m[CA],t=t[CA],twostage=TRUE))
+#' dTH[[3]] <- density(BF(a=a[TH],m=m[TH],t=t[TH],twostage=TRUE))
 #' 
-#' dCA[[4]] <- density(BF(A=A[CA],F=F[CA],M=M[CA],T=T[CA],twostage=TRUE))
-#' dTH[[4]] <- density(BF(A=A[TH],F=F[TH],M=M[TH],T=T[TH],twostage=TRUE))
+#' dCA[[4]] <- density(BF(a=a[CA],f=f[CA],m=m[CA],t=t[CA],twostage=TRUE))
+#' dTH[[4]] <- density(BF(a=a[TH],f=f[TH],m=m[TH],t=t[TH],twostage=TRUE))
 #' 
 #' for (i in 1:4){
 #'     matplot(cbind(dCA[[i]]$x,dTH[[i]]$x),
@@ -98,34 +97,36 @@ nearestpoint <- function(xy,p){
 #'     legend('topleft',legend=c('Cascades','Iceland'),
 #'            lty=1,col=c('red','black'))
 #' }
+#'
+#' par(oldpar)
 #' 
 #' @export
-BF <- function(A,F,M,T,twostage=TRUE){
-    if (missing(F) & missing(T)){
-        stop('The Bowen-Fenner index requires either F or T.')
-    } else if (missing(T)){
+BF <- function(a,f,m,t,twostage=TRUE){
+    if (missing(f) & missing(t)){
+        stop('The Bowen-Fenner index requires either f or t.')
+    } else if (missing(t)){
         if (twostage){
-            out <- BF_Fe2(A,F,M)
+            out <- BF_Fe2(a,f,m)
         } else {
-            out <- BF_Fe1(A,F,M)
+            out <- BF_Fe1(a,f,m)
         }
-    } else if (missing(F)){
-        out <- BF_Ti(A,T,M)
+    } else if (missing(f)){
+        out <- BF_Ti(a,t,m)
     } else {
-        out <- (BF_Fe2(A,F,M) + BF_Ti(A,T,M))/2
+        out <- (BF_Fe2(a,f,m) + BF_Ti(a,t,m))/2
     }
     out
 }
-BF_Fe1 <- function(A,F,M,project=FALSE){
-    uv <- alr(cbind(F,A,M))
+BF_Fe1 <- function(a,f,m,project=FALSE){
+    uv <- alr(cbind(f,a,m))
     BF_helper(uv,pars=.BF_Fe1,twostage=FALSE)
 }
-BF_Fe2 <- function(A,F,M,project=FALSE){    
-    uv <- alr(cbind(F,A,M))
+BF_Fe2 <- function(a,f,m,project=FALSE){    
+    uv <- alr(cbind(f,a,m))
     BF_helper(uv,pars=.BF_Fe2,twostage=TRUE,project=project)
 }
-BF_Ti <- function(A,T,M,project=FALSE){
-    uv <- alr(cbind(T,A,M))
+BF_Ti <- function(a,t,m,project=FALSE){
+    uv <- alr(cbind(t,a,m))
     BF_helper(uv,pars=.BF_Ti,project=project)
 }
 BF_helper <- function(uv,pars,twostage=TRUE,project=FALSE){

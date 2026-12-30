@@ -36,9 +36,9 @@ NULL
 #' @examples
 #' data(cath,package='GeoplotR')
 #' ca <- cath[cath$affinity=='ca',]
-#' A <- cath[,'Na2O']+cath[,'K2O']
-#' F <- cath[,'FeOT']
-#' M <- cath[,'MgO']
-#' AFM(A,F,M,pch=16,col=cath$affinity)
+#' a <- cath[,'Na2O']+cath[,'K2O']
+#' f <- cath[,'FeOT']
+#' m <- cath[,'MgO']
+#' AFM(a,f,m,pch=16,col=cath$affinity)
 #' legend('topleft',legend=c('Cascades','Iceland'),pch=16,col=c(1,2))
 NULL
