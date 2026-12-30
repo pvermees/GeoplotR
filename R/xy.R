@@ -83,9 +83,9 @@ SrY <- function(Sr=NULL,Y=NULL,xlim=NULL,ylim=NULL,show.labels=TRUE,...){
 #' @export
 CrY <- function(Cr=NULL,Y=NULL,xlim=NULL,ylim=NULL,show.labels=TRUE,...){
     good <- !(is.na(Cr) | is.na(Y))
-    if (is.null(xlim)) xlim <- getlimits(x=Cr[good],m=1,M=100)
-    if (is.null(ylim)) ylim <- getlimits(x=Y[good],m=1,M=10000)
-    invisible(xyplot(json=.CrY,X=Cr,Y=Y,log='xy',xlim=xlim,ylim=ylim,
+    if (is.null(xlim)) xlim <- getlimits(x=Y[good],m=1,M=100)
+    if (is.null(ylim)) ylim <- getlimits(x=Cr[good],m=1,M=10000)
+    invisible(xyplot(json=.CrY,X=Y,Y=Cr,log='xy',xlim=xlim,ylim=ylim,
                      show.labels=show.labels,smooth=TRUE,...))
 }
 

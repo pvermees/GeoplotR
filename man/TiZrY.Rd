@@ -56,7 +56,7 @@ Ti-Zr-Y tectonic discrimination diagram
 }
 \examples{
 data(test,package='GeoplotR')
-TiZrY(Ti=wtpct2ppm(test[,'TiO2']),
+TiZrY(Ti=wtpct2ppm(test[,'TiO2'],'TiO2'),
       Zr=test[,'Zr'],Y=test[,'Y'],
       type='QDA',plot='ternary')
 }

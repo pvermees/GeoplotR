@@ -59,7 +59,7 @@ Ti-V tectonic discrimination diagram
 }
 \examples{
 data(test,package='GeoplotR')
-TiV(Ti=wtpct2ppm(test[,'TiO2']),V=test[,'V'],type='Shervais')
+TiV(Ti=wtpct2ppm(test[,'TiO2'],'TiO2'),V=test[,'V'],type='Shervais')
 }
 \references{
 Shervais, J.W., 1982. Ti-V plots and the petrogenesis

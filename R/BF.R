@@ -165,9 +165,9 @@ BF_helper <- function(uv,pars,twostage=TRUE,project=FALSE){
             xyb <- point2line(xy,aa=b,bb=-1,cc=yib-b*xib)
             xyip <- point2line(c(xica,yica),aa=b,bb=-1,cc=yith-b*xith)
             D <- sqrt(sum((c(xica,yica)-xyip)^2))/2
-            dca <- sqrt(sum(xyca-xy)^2)
-            dth <- sqrt(sum(xyth-xy)^2)
-            d <- sqrt(sum(xyb-xy)^2)
+            dca <- sqrt(sum((xyca-xy)^2))
+            dth <- sqrt(sum((xyth-xy)^2))
+            d <- sqrt(sum((xyb-xy)^2))
             if (project){
                 out[i,] <- xypb
             } else if (dca<dth){

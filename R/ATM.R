@@ -31,6 +31,10 @@
 #'     for details).
 #' @param ylim the y axis limits of the plot (see \code{plot.default}
 #'     for details).
+#' @param show.labels logical. If \code{TRUE}, labels the tholeiitic
+#'     and calc-alkaline fields.
+#' @param short logical. If \code{TRUE}, uses abbreviated labels (only
+#'     used if \code{show.labels} is \code{TRUE}).
 #' @param ... additional arguments for the generic \code{points}
 #'     function.
 #' @return the Bowen-Fenner indices of the samples, where positive
@@ -72,7 +76,7 @@
 ATM <- function(A,T,M,ternary=TRUE,plot=TRUE,kde=TRUE,decision=TRUE,
                 bty='n',asp=1,xpd=FALSE,bw="nrd0",pch=21,bg=NULL,
                 dlty=2,dlwd=1.5,dcol='blue',padding=0.15,xlim=NULL,
-                ylim=NULL,...){
+                ylim=NULL,show.labels=FALSE,short=TRUE,...){
     miss <- (missing(A)|missing(T)|missing(M))
     if (miss){
         out <- NULL
@@ -160,6 +164,12 @@ ATM <- function(A,T,M,ternary=TRUE,plot=TRUE,kde=TRUE,decision=TRUE,
                                    lty=1,col='black')
                 graphics::text(x=xt1,y=yt1,labels=ticks,pos=2)
             }
+        }
+        if (decision){
+            if (ternary) plotlabels(diagram='ATM',ternary=TRUE,f=f,
+                                    show.labels=show.labels,short=short)
+            else plotlabels(diagram='ATM',ternary=FALSE,
+                            show.labels=show.labels,short=short)
         }
     }
     invisible(out)

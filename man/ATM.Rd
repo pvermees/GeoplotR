@@ -24,6 +24,8 @@ ATM(
   padding = 0.15,
   xlim = NULL,
   ylim = NULL,
+  show.labels = FALSE,
+  short = TRUE,
   ...
 )
 }
@@ -77,6 +79,12 @@ for details).}
 
 \item{ylim}{the y axis limits of the plot (see \code{plot.default}
 for details).}
+
+\item{show.labels}{logical. If \code{TRUE}, labels the tholeiitic
+and calc-alkaline fields.}
+
+\item{short}{logical. If \code{TRUE}, uses abbreviated labels (only
+used if \code{show.labels} is \code{TRUE}).}
 
 \item{...}{additional arguments for the generic \code{points}
 function.}

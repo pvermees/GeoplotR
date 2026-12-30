@@ -15,6 +15,13 @@
 #' wtpct <- ppm2wtpct(ppm,'TiO2')
 #' @export
 conconv <- function(x,oxide,wtpct2ppm=TRUE){
+    if (missing(oxide)){
+        stop("Argument 'oxide' is missing, with no default.")
+    }
+    if (!all(oxide %in% rownames(.oxides))){
+        stop("Argument 'oxide' must be one of ",
+             paste(rownames(.oxides),collapse=', '),'.')
+    }
     cation <- as.character(.oxides[oxide,'cation'])
     ncat <- .oxides[oxide,'ncat']
     nO <- .oxides[oxide,'nO']

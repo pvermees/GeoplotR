@@ -73,7 +73,7 @@ XYhelper <- function(X=NULL,Y=NULL,type,
 #'     p. 290-300.
 #' @examples
 #' data(test,package='GeoplotR')
-#' TiZrY(Ti=wtpct2ppm(test[,'TiO2']),
+#' TiZrY(Ti=wtpct2ppm(test[,'TiO2'],'TiO2'),
 #'       Zr=test[,'Zr'],Y=test[,'Y'],
 #'       type='QDA',plot='ternary')
 #' @export
@@ -217,7 +217,7 @@ TiSiSr <- function(Ti=NULL,Si=NULL,Sr=NULL,
 #'     Letters, 59(1), pp.101-118.
 #' @examples
 #' data(test,package='GeoplotR')
-#' TiV(Ti=wtpct2ppm(test[,'TiO2']),V=test[,'V'],type='Shervais')
+#' TiV(Ti=wtpct2ppm(test[,'TiO2'],'TiO2'),V=test[,'V'],type='Shervais')
 #' @export
 TiV <- function(Ti=NULL,V=NULL,type=c('Shervais','LDA','QDA'),
                 ternary=FALSE,pch=21,bg=NULL,show.labels=FALSE,
@@ -321,7 +321,7 @@ TiZr_Dilek <- function(Ti=NULL,Zr=NULL,xlim=NULL,ylim=NULL,
 #'     doi:10.1029/2005GC001092
 #' @examples
 #' data(test,package='GeoplotR')
-#' TiSiSr(Ti=wtpct2ppm(test$TiO2),Si=wtpct2ppm(test$SiO2),Sr=test$Sr)
+#' TiSiSr(Ti=wtpct2ppm(test$TiO2,'TiO2'),Si=wtpct2ppm(test$SiO2,'SiO2'),Sr=test$Sr)
 #' @export
 TiSiSr <- function(Ti=NULL,Si=NULL,Sr=NULL,ternary=FALSE,pch=21,
                    bg=NULL,show.labels=FALSE,short=TRUE,xlim=NULL,

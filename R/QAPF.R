@@ -68,7 +68,7 @@ QAPF <- function(Q=NULL,A=NULL,P=NULL,F=NULL,volcanic=FALSE,
 #' @export
 QAP <- function(Q=NULL,A=NULL,P=NULL,volcanic=FALSE,
                 pch=21,bg=NULL,show.labels=TRUE,short=TRUE,...){
-    if (volcanic) son <- .QAP_volcanic
+    if (volcanic) json <- .QAP_volcanic
     else json <- .QAP
     invisible(xyzplot(json=json,X=Q,Y=A,Z=P,pch=pch,bg=bg,
                       short=short,show.labels=show.labels,...))
@@ -77,7 +77,7 @@ QAP <- function(Q=NULL,A=NULL,P=NULL,volcanic=FALSE,
 #' @export
 FAP <- function(F=NULL,A=NULL,P=NULL,volcanic=FALSE,
                 pch=21,bg=NULL,show.labels=TRUE,short=TRUE,...){
-    if (volcanic) son <- .FAP_volcanic
+    if (volcanic) json <- .FAP_volcanic
     else json <- .FAP
     invisible(xyzplot(json=json,X=F,Y=A,Z=P,pch=pch,bg=bg,
                       short=short,show.labels=show.labels,...))
